@@ -14,6 +14,33 @@ answers the state query from `describe-images` / `describe-instances`, reads
 and (for one bounded task at a time) sets an instance's power state, tags
 released AMIs, and disposes of AMIs together with their snapshots.
 
+## Installing
+
+This package is one of the AWS family's three distributions, which
+release together under one number. An operator installs the family
+through the system's `aws` extra:
+
+```sh
+uv tool install 'cs-image-system[aws]'
+```
+
+The system's operations guide says which extra carries which provider,
+and the index form a release takes:
+[OPERATIONS.md, "Installing a release"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md#installing-a-release).
+
+## Known defect, carried
+
+The `complete` starter's dry run fails on its runtime `aws-east1`: the
+image chain `imgfile-basic-cloudflow` names a parent with no build there
+(`No provider-specific image registered for source 'imgfile-basic-dask'
+... on runtime aws-east1`). cs-image-system found it while proving the
+Google Cloud starters (its specification 005, task T078), and its
+`tests/cloud_starters` validate `complete` without dry-running it. It is
+an AWS chain in a fresh tree. The family moved to this repository
+without a change to what its code does (cs-image-system's specification
+007, FR-012), so the defect moved with it, **carried, not fixed**: it
+waits until this code is touched for another reason.
+
 ## What it registers
 
 The entry point is declared in [pyproject.toml](pyproject.toml):
@@ -42,7 +69,7 @@ other entries refer to it by any of them.
 The version checker is selected differently: `validate` and every run look
 up a checker for each entry of `cfg/executables.yml` under the entry's
 `name` first, then its `type` (see
-[validate.py](../engine/src/cs_image_system/engine/commands/validate.py)). An
+[validate.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/validate.py)). An
 executable named `aws-cli` therefore gets this checker, which runs
 `<binary> --version` and reads the version from the regex
 `aws-cli\/([\d\.]+)\s` on the first output line (`aws-cli/2.32.0 Python/...`).
@@ -93,13 +120,13 @@ S3 backend when the bucket exists. See OPERATIONS.md, "The bootstrap".
 ### `AwsCredentials`
 
 Extends `CredentialsBase` in
-[credentials.py](../base/src/cs_image_system/base/models/credentials.py).
+[credentials.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/credentials.py).
 The base declares no fields; each provider narrows it, this one by naming it as the
 runtime base's type argument (`CloudBuilderModel[AwsCredentials]`), with no type-check
 exception. Field names are
 boto3 `Session` keyword arguments and pass straight through. The four
 keys, all `str | None` and `None` by default, are tabled in
-[CONFIGURATION 4.3](../../docs/CONFIGURATION.md#43-aws): `profile_name` names a
+[CONFIGURATION 4.3](../../docs/CONFIGURATION.md#the-aws-runtime): `profile_name` names a
 profile in the operator's AWS configuration (the fixture uses `noaa`);
 `aws_access_key_id`, `aws_secret_access_key` and `aws_session_token`
 carry a template such as `{{ ENV['AWS_ACCESS_KEY_ID_east2'] }}`, never a
@@ -114,11 +141,11 @@ profile or read the environment.
 ### `AwsCloudNetworkingModel`
 
 Extends `CloudNetworkingConfig` in
-[cloud_builder.py](../base/src/cs_image_system/base/models/cloud_builder.py),
+[cloud_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/cloud_builder.py),
 which is `RuntimeNetworkingModel` in
-[runtime.py](../base/src/cs_image_system/base/models/runtime.py) under
+[runtime.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/runtime.py) under
 another name. The field table, base keys and AWS additions, is
-[CONFIGURATION 4.5](../../docs/CONFIGURATION.md#45-networking).
+[CONFIGURATION 4.5](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#45-networking).
 
 The keys it adds:
 
@@ -164,18 +191,18 @@ There is no `security_group_ids` key: declaring it is an unknown-key
 refusal at load naming the key (the shared model config forbids extra
 keys), because `addl_security_groups` is the list that reaches the packer
 source and the instance and storage roots; put the ids there
-([when this changed](../../docs/CHANGES.md#s63)).
+([when this changed](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CHANGES.md#s63)).
 
 ### `AwsCloudBuilderModel`
 
 Extends `CloudBuilderModel` in
-[cloud_builder.py](../base/src/cs_image_system/base/models/cloud_builder.py),
+[cloud_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/cloud_builder.py),
 which extends `RuntimeBuilderModel` in
-[runtime.py](../base/src/cs_image_system/base/models/runtime.py), which
+[runtime.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/runtime.py), which
 extends `BuilderModel` and `NameTyped` in
-[builder_model.py](../base/src/cs_image_system/base/models/builder_model.py).
+[builder_model.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/builder_model.py).
 The field tables, base and own, are
-[CONFIGURATION 4.1 to 4.3](../../docs/CONFIGURATION.md#43-aws); what follows is what
+[CONFIGURATION 4.1 to 4.3](../../docs/CONFIGURATION.md#the-aws-runtime); what follows is what
 this plugin does with each key.
 
 The keys it adds:
@@ -190,7 +217,7 @@ The keys it adds:
   resolution on this runtime: a root whose own `state_configuration` is
   `default` inherits this one; `default` here falls through to the
   default backend
-  ([orchestrator.py](../engine/src/cs_image_system/engine/orchestrator.py)).
+  ([orchestrator.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/orchestrator.py)).
 - `ena_support` and `sriov_support` (`bool | None`): when declared,
   written into the `amazon-ebs` packer source as `ena_support =
   true|false` (the baked AMI's Elastic Network Adapter flag, set
@@ -211,7 +238,7 @@ The keys it adds:
   to build instances (through the packer source).
 - `ssh_username` (`str`, `default`): the bake's SSH user for images on
   this runtime that name none more specifically: step 4 of the bake-user
-  order ([CONFIGURATION 5.1.1](../../docs/CONFIGURATION.md#511-the-bake-ssh-user)); an entry's
+  order ([CONFIGURATION 5.1.1](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#511-the-bake-ssh-user)); an entry's
   own `ssh_username` wins over it.
 - `networking` (`AwsCloudNetworkingModel | None`): narrows the base type
   and makes it optional. Missing networking logs a warning at load; image
@@ -236,7 +263,7 @@ foreign key but read by nothing: an OS-builder runtime entry with
 `default_owners` joins every vendor-image query's owner list on this
 runtime, after the OS builder's owners and before the entry's own (the
 lookup in
-[os_builder_runtime_config.py](../base/src/cs_image_system/base/models/os_builder_runtime_config.py)
+[os_builder_runtime_config.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/os_builder_runtime_config.py)
 takes the image builder's runtime); `default_config_username` is the
 bake's SSH user when nothing more specific names one, step 5 of the
 bake-user order; `ephemeral`, `retention_keep`, `on_failure` and
@@ -254,9 +281,9 @@ Not supported: a top-level `profile:` key (the modelled key is
 ## The builder
 
 `AwsCloudBuilder` extends `CloudBuilderBase` in
-[builder_base_cloud.py](../base/src/cs_image_system/base/basic/builder_base_cloud.py),
+[builder_base_cloud.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/basic/builder_base_cloud.py),
 an empty specialisation of `RuntimeBuilderBase` in
-[builder_base_runtime.py](../base/src/cs_image_system/base/basic/builder_base_runtime.py).
+[builder_base_runtime.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/basic/builder_base_runtime.py).
 The runtime builder writes no files of its own: `generate_items_during`
 defers to the base and returns nothing. Everything it contributes reaches
 `generated/` through the image, instance and release builders that call its
@@ -387,10 +414,10 @@ networking.
 
 `query_provider_image()` takes one OS-builder runtime entry
 (`OSBuilderBaseImageBuilderSubconfig` in
-[os_builder_runtime_config.py](../base/src/cs_image_system/base/models/os_builder_runtime_config.py))
+[os_builder_runtime_config.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/os_builder_runtime_config.py))
 and asks it for its effective query, `entry.image_query()`: an
 `ImageQuery` in the SYSTEM's vocabulary
-([contract/image.py](../contract/src/cs_image_system/contract/image.py)).
+([contract/image.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/contract/src/cs_image_system/contract/image.py)).
 That query is the image-source catalog's `aws` block for the
 OS builder's family (the release's layer under the tree's
 `cfg/image-sources*.yml`), with the OS builder's own `query` landing on it
@@ -430,13 +457,13 @@ names in snake case, from when the system started on AWS and used its
 filter keys: `root_device_type`, `virtualization_type`, `owners`, the
 nested `filters:` form) still read, and an unknown key is refused by name
 instead of going to a post-query filter
-([when the vocabulary changed](../../docs/CHANGES.md#s106)).
+([when the vocabulary changed](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CHANGES.md#s106)).
 
 ### Image query translation
 
 What `translate_image_query()` does with each key of the system's
 vocabulary (`supported_query_keys()` is the set of rows not marked
-refused; [tests/test_docs_image_sources.py](../../tests/test_docs_image_sources.py)
+refused; [tests/pipeline/test_docs_image_sources_aws.py](../../tests/pipeline/test_docs_image_sources_aws.py)
 holds this table to it). The answer is `{"owners": [...], "filters":
 {<EC2 filter name>: value}, "most_recent": bool}`: what packer's
 `data "amazon-ami"` body and `describe_images` both take.
@@ -492,7 +519,7 @@ pins both shapes.
 `verify_instance`, `run_session_command`, `retag_image` and `dispose_image`
 all go through `aws_utils.ec2_client()` / `aws_utils.aws_client("ssm", ...)`,
 which build a client from the same session config. The state query in
-[state_query.py](../engine/src/cs_image_system/engine/state_query.py) reads
+[state_query.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/state_query.py) reads
 `query_images` to classify `missing`, `foreign` and `changed` images, and
 asks `query_instance_boot_image` only because `can_query_instance_boot_image()`
 is `True`. When that answers `None` it asks `query_instance_power_state`
@@ -503,12 +530,12 @@ lifecycle; `run_session_command` is how the system runs a script on an
 instance (the unmount before a detach, the post-bake tests, the AltNames
 write). `query_instance_identity` feeds the generation ledger
 and the alias pass in
-[provider_aliases.py](../engine/src/cs_image_system/engine/provider_aliases.py).
+[provider_aliases.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/provider_aliases.py).
 
 ### Retention and the cycle
 
 The closing `retention` lifecycle in
-[retention.py](../engine/src/cs_image_system/engine/retention.py) runs
+[retention.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/retention.py) runs
 `dispose image --retention` at execution time. For each series on this
 runtime the number of builds kept is, in order: `0` when the runtime is
 `ephemeral`, the image's `retention.keep`, the runtime's `retention_keep`,
@@ -542,9 +569,9 @@ left off: the system never starts one except for a bounded task
 ## Emission
 
 The plugin's output is visible in the golden emission under
-[tests/fixtures/golden/generated](../../tests/fixtures/golden/generated).
+[tests/golden/generated](../../tests/golden/generated).
 
-- [pckr-ebs-ans-image-generation-source-basic-rh-10-block-000.pkr.hcl](../../tests/fixtures/golden/generated/base-image/pckr-ebs-ans/image-generation/block-000/pckr-ebs-ans-image-generation-source-basic-rh-10-block-000.pkr.hcl):
+- [pckr-ebs-ans-image-generation-source-basic-rh-10-block-000.pkr.hcl](../../tests/golden/generated/base-image/pckr-ebs-ans/image-generation/block-000/pckr-ebs-ans-image-generation-source-basic-rh-10-block-000.pkr.hcl):
   the `data "amazon-ami"` lookup (`filters`, `owners`, `profile`) and the
   `source "amazon-ebs"` block written by `amazon_ebs_source()` in
   [aws_packer_source.py](src/cs_image_system/aws_runtime/aws_packer_source.py):
@@ -570,15 +597,15 @@ The plugin's output is visible in the golden emission under
   builder's `default_primary_disk_size` (200); for an instance image its
   own `primary_disk_size`. The fixture's base images bake with
   `volume_size = 200`.
-- [pckr-ebs-ans-image-generation-block-000-build.pkr.hcl](../../tests/fixtures/golden/generated/base-image/pckr-ebs-ans/image-generation/block-000/pckr-ebs-ans-image-generation-block-000-build.pkr.hcl):
+- [pckr-ebs-ans-image-generation-block-000-build.pkr.hcl](../../tests/golden/generated/base-image/pckr-ebs-ans/image-generation/block-000/pckr-ebs-ans-image-generation-block-000-build.pkr.hcl):
   the `# debug session mechanism (ssm)` shell provisioner per base image
   (`session_agent_commands`) and the `# verify: SSM agent baked` lines inside
   the in-bake verification provisioner (`session_verify_commands`). The
   `amazon` entry in the neighbouring `-plugins.pkr.hcl` comes from the image
   builder's `required_plugins`, not from this package.
-- [open-tofu-instance-generation.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf)
+- [open-tofu-instance-generation.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf)
   and
-  [open-tofu-instance-generation-instance-test.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test.tf):
+  [open-tofu-instance-generation-instance-test.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test.tf):
   written by the instance plugin from this model. `provider "aws" { region,
   profile, alias }`; an `aws_security_group` whose port-22 ingress lists
   `ssh_ingress_security_group_ids` and no CIDR; the instance module's
@@ -586,11 +613,11 @@ The plugin's output is visible in the golden emission under
   group, then `addl_security_groups`), and `iam_instance_profile`
   (`session_instance_profile`). The `.tfbackend.hcl` beside them carries the
   same `profile`, written by the state-backend plugin.
-- [run-release.sh](../../tests/fixtures/golden/generated/release/run-release.sh):
+- [run-release.sh](../../tests/golden/generated/release/run-release.sh):
   carries the `aws ec2 create-tags` line from `release_commands()` when a
   release is declared. The golden declares none, so it is empty of them.
 - Runtime facts: `cs-image-system runtime describe aws-east2-runtime`
-  ([runtime_facts.py](../engine/src/cs_image_system/engine/commands/runtime_facts.py))
+  ([runtime_facts.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/runtime_facts.py))
   reports `runtime`, `type`, `region`, `account_id`, `default_machine_type`,
   `ephemeral`, `retention_keep`, the `images`, `storages`, `instances` and
   `ephemeral_instances` declared on it, the `builders` bound to it and its
@@ -599,7 +626,7 @@ The plugin's output is visible in the golden emission under
 ## Example configuration
 
 From
-[tests/fixtures/config/cfg/runtime-builders.yml](../../tests/fixtures/config/cfg/runtime-builders.yml),
+[tests/fixture/cfg/runtime-builders.yml](../../tests/fixture/cfg/runtime-builders.yml),
 the default runtime:
 
 ```yaml
@@ -659,7 +686,7 @@ runtime's default subnet.
 ## Prerequisites and integration
 
 Everything below exists outside the system. The plugin creates none of it;
-the rule in [docs/OPERATIONS.md](../../docs/OPERATIONS.md) ("The system
+the rule in [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md) ("The system
 generates no IAM changes; IAP, SSM and impersonation are operator wiring")
 applies to all of it.
 
@@ -682,7 +709,7 @@ a check.
 botocore drops the environment credential provider when a profile is named,
 so a named profile must itself carry credentials: in CI the workflow writes
 a `[noaa]` shim into `~/.aws/credentials` from the federated keys (the
-`[noaa]` profile shim in [docs/OPERATIONS.md](../../docs/OPERATIONS.md)).
+`[noaa]` profile shim in [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md)).
 `preflight` reads the same field (else `AWS_PROFILE`) to find the SSO cache
 under `~/.aws/sso/cache` (`CSIS_AWS_DIR` overrides the directory) and
 reports the token's expiry; static keys have no readable expiry.
@@ -693,7 +720,7 @@ recorded facts and needs none for them. An
 `sso-session` profile's token renews itself only while the browser portal
 session lives; a session that lapses mid-run costs the legs that were
 running
-([the incident](../../docs/INCIDENTS.md#the-aws-session-lapsed-mid-cycle-and-then-before-the-preflight-could-say-so)).
+([the incident](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-aws-session-lapsed-mid-cycle-and-then-before-the-preflight-could-say-so)).
 
 **IAM permissions for the caller.** What the plugin itself calls, all with
 the session above: `ec2:DescribeVpcs`, `DescribeSubnets`,
@@ -708,7 +735,7 @@ and the release command through the CLI); `ec2:DeregisterImage` and
 alias write). Packer's bake and the tofu roots need their own permissions
 on top, including `iam:PassRole` for the instance profile and
 `ssm:StartSession` for the Session Manager communicator; the CI table in
-[docs/OPERATIONS.md](../../docs/OPERATIONS.md) (`AWS_ROLE_ARN` read-only,
+[docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md) (`AWS_ROLE_ARN` read-only,
 `AWS_APPLY_ROLE_ARN` write) lists the two roles the live job uses.
 
 **Network.** Found through `networking:`: the VPC (`network`, or `default`
@@ -732,7 +759,7 @@ behind it needs the SSM managed policy; the caller needs `iam:PassRole` on
 it.
 
 **Tools.** Found through `cfg/executables.yml`
-([executables.yml](../../tests/fixtures/config/cfg/executables.yml)):
+([executables.yml](../../tests/fixture/cfg/executables.yml)):
 
 - `aws` (the entry named `aws-cli`, fixture floor `>=2.32`): the release
   command and the storage builders' transition scripts run it; its version
@@ -748,7 +775,7 @@ it.
 - Python: `boto3>=1.43`, `botocore>=1.43`, `python-hcl2>=8.1`,
   `pydantic>=2.13`, and the system's own `cs-image-system-contract`,
   `cs-image-system-base` and `cs-image-system-hashicorp-utils` (the HCL
-  formatter), each pinned as [WRITING_A_PROVIDER.md](../../docs/WRITING_A_PROVIDER.md#how-it-depends-on-the-sdk) describes: the contract by the range of its series, the SDK's libraries at their own line's version ([pyproject.toml](pyproject.toml)).
+  formatter), each pinned as [WRITING_A_PROVIDER.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/WRITING_A_PROVIDER.md#how-it-depends-on-the-sdk) describes: the contract by the range of its series, the SDK's libraries at their own line's version ([pyproject.toml](pyproject.toml)).
 
 **Vendor images.** Found through the OS builders' `owners` and `query`
 (fixture: AlmaLinux 10 from owner `764336703387`, the Debian images by
@@ -770,9 +797,9 @@ machine over SSM when asked.
 
 The YAML this plugin owns is the `type: aws` entry under
 `runtime_builders:`. Its field tables are
-[CONFIGURATION 4.1](../../docs/CONFIGURATION.md#41-fields-common-to-every-builder) (every
-builder), [4.2](../../docs/CONFIGURATION.md#42-fields-common-to-every-runtime) (every runtime),
-[4.3](../../docs/CONFIGURATION.md#43-aws) (the `aws` keys) and [4.5](../../docs/CONFIGURATION.md#45-networking)
+[CONFIGURATION 4.1](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#41-fields-common-to-every-builder) (every
+builder), [4.2](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#42-fields-common-to-every-runtime) (every runtime),
+[4.3](../../docs/CONFIGURATION.md#the-aws-runtime) (the `aws` keys) and [4.5](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#45-networking)
 (`networking`); the base's own fields are there because this plugin is
 what reads them on AWS, and the Models section above says what it does
 with each. Three things to know that the tables do not say: `executable`,
@@ -813,7 +840,7 @@ These are not this plugin's fields, but the packer source reads them:
   builder's (200). The input fingerprint hashes the same rule, so the
   size that is hashed is the size that is baked; a fingerprint recorded
   under an older rule reads DUE until `lineage restamp --runtime <rt>
-  --commit` records the current one ([when the rule changed](../../docs/CHANGES.md#s63)).
+  --commit` records the current one ([when the rule changed](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CHANGES.md#s63)).
 
 - **`session_mechanism: ssm` declared, with a profile.** The packer source
   gets `ssh_interface = "session_manager"`, the profile as
@@ -928,7 +955,7 @@ written into the source only when declared, as the declared boolean; there
 is no further check on them. Resolution's `query_provider_image`
 raises when the region is unset or the AMI record carries neither
 `ImageOwnerAlias` nor `OwnerId`, and returns `None` on no match, which
-[resolve.py](../engine/src/cs_image_system/engine/commands/resolve.py) turns
+[resolve.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/resolve.py) turns
 into a failed run. For an entry that pins `image_id`,
 `query_provider_image_by_id` returns `None` when AWS does not know the id,
 and resolve.py stops the run naming the id and the runtime.
@@ -989,27 +1016,27 @@ a root carrying the GitHub and AWS sections together.
 
 What the operator sees, what it means and what to do, for the failures
 this plugin raises or takes part in. The failures that have happened live
-are recorded, dated, in [INCIDENTS.md](../../docs/INCIDENTS.md); a row below links its
+are recorded, dated, in [INCIDENTS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md); a row below links its
 entry where one exists.
 
 ### Seen live
 
 | Symptom | Meaning | What to do |
 |---|---|---|
-| `No valid credential sources found` from packer's `data "amazon-ami"` while your shell is logged in ([the entry](../../docs/INCIDENTS.md#packers-ami-lookup-found-no-credentials)) | packer reads no profile it is not told about; the source carries `profile = "<profile_name>"` on both the lookup and the source, so the runtime's `credentials.profile_name` is unset or the profile has no live session. | Set the profile; `aws sso login --profile <p>`. |
-| `Timeout waiting for SSH` on every bake ([the entry](../../docs/INCIDENTS.md#every-aws-bake-timed-out-waiting-for-ssh)) | The VPC has no internet gateway, so packer's SSH communicator can never reach the build instance; `session_mechanism: ssm` with a profile makes packer connect through Session Manager. With that declared, the Session Manager plugin is missing on the baking host, the build instance never registered with SSM (no route to the SSM endpoints from the default subnet, the `user_data` bootstrap failed, or the profile lacks the SSM policy), or the bake ran past `ssh_timeout = "15m"`. | Read the packer log of the bake and SSM Fleet Manager for the instance. |
-| `Timeout waiting for SSH` over the SSM tunnel on a Debian chain ([the entry](../../docs/INCIDENTS.md#a-debian-chain-baked-as-ec2-user-never-authenticated)) | Only the vendor user's `authorized_keys` receives packer's key, so the bake user follows the chain root's family (`admin` for debian); a runtime `ssh_username` or an entry `ssh_username` that names the wrong user brings it back. | Fix or remove that `ssh_username`. |
-| An AMI carrying two volumes in the root slot; instances from it never boot ([the entry](../../docs/INCIDENTS.md#a-baked-ami-carried-two-root-slot-volumes)) | A device hard-coded for a Debian root, whose root is `/dev/xvda`. The mapping uses the source AMI's real `RootDeviceName`, else the family default, so only a deferred source whose chain root family is unknown to `_chain_root_family` still gets `/dev/sda1`. | Resolve the vendor query, or make the chain root's family one the map knows. |
-| A bake that dies mid-provisioner (`dnf update` killed), or an instance that stops answering SSM after boot ([the entry](../../docs/INCIDENTS.md#a-1-gb-bake-host-starved-the-package-manager-and-the-ssm-agent)) | A 1 GB `t2.micro` cannot keep the package manager and the SSM agent alive at once. | Bake on `t3.medium` (the OS builder entries' `default_machine_type`); give the instance its own `machine_type`. |
-| `curl: (23)` in the agent provisioner on Debian ([the entry](../../docs/INCIDENTS.md#curl-refused-to-re-download-the-ssm-agent-on-debian)) | The `user_data` bootstrap had already left a root-owned `/tmp/ssm.deb`. The provisioner skips the install when the agent is present and downloads to its own file name. | Nothing; a recurrence means the agent is absent and the download target clashes again. |
-| `sft ssh` hangs on the advertised private address while SSM works ([the entry](../../docs/INCIDENTS.md#sft-ssh-hung-on-an-instance-every-step-had-reported-as-launched)) | The instance root creates `csis-instances` with SSH ingress from `ssh_ingress_security_group_ids` only (opening the shared CIDRs is forbidden), and the gateway relay needs the target in the gateway's own group (`addl_security_groups`). | Check those two lists. |
-| `foreign` AMIs in the state query: our tags, no record ([the entry](../../docs/INCIDENTS.md#orphan-amis-from-failed-and-unrequested-bakes)) | Orphans from failed or unrequested bakes (a stale runner script). | `state import` adopts one, `dispose image` removes a recorded one, the console deregisters the rest. A `foreign` line is never hard drift, but every line is actionable. |
-| `changed` for a child baked in the same run as its parent ([the entry](../../docs/INCIDENTS.md#a-follow-image-kept-its-generation-time-tags)) | Generation-time tags (a `series-...` parent, a placeholder fingerprint); the packer plugin calls `retag_image` after every bake. | `lineage relabel --runtime <rt>` re-tags any build whose tags still disagree with its record. |
-| `No valid credential sources found ... backend s3 ... the SSO session has expired` from a `tofu plan` after `cloud-preflight` passed, or `AWS Error: ...` from `get_vpc_map_and_default_vpc_id` on any load, GCE work included ([the entry](../../docs/INCIDENTS.md#the-aws-session-lapsed-mid-cycle-and-then-before-the-preflight-could-say-so)) | The session lapsed mid-run. Environmental, not a defect: `preflight` and the strict state query flag a session expiring within `config.preflight.expected_run_minutes`, and an `sso-session` profile reports no fixed expiry. | `aws sso login --profile noaa`, then `just full-test-legs` or the legs that were running. |
-| `InvocationDoesNotExist` right after `send_command` ([the entry](../../docs/INCIDENTS.md#invocationdoesnotexist-right-after-send_command)) | SSM had not yet registered the invocation. The poll tolerates that code until its deadline ([test_aws_parity.py](../../tests/test_aws_parity.py)); any other SSM error still raises. | Nothing; the receipt is written once the poll completes. |
-| A validation error naming `credentials.profile_nme` ([the entry](../../docs/INCIDENTS.md#a-misspelt-credentials-key-was-silently-dropped)) | The typed `AwsCredentials` refuses a misspelt key, so a typo cannot leave the profile unset with boto3 falling back to `AWS_PROFILE` or nothing. | Fix the key. |
-| `STOPPED (switched off; not drift)` in a `note`, or `cannot run a command on '<name>': it is STOPPED (switched off; not drift)` ([the entry](../../docs/INCIDENTS.md#a-stopped-machine-was-reported-as-the-provider-could-not-answer)) | The power-state hook separates a machine the operator switched off from an unreachable cloud. | Leave it off, or start it yourself; the system starts one only for a bounded task. |
-| The strict query refuses the launch that finishes an upgrade ([the entry](../../docs/INCIDENTS.md#the-first-live-replacement-four-traps-in-one-afternoon)) | After `upgrade instance` moves the pin, the booted AMI is behind it by design; with the pending-replacement marker present it is a `note`, without the marker it is drift. | Run the launch; if the marker is gone, `upgrade instance` again. |
+| `No valid credential sources found` from packer's `data "amazon-ami"` while your shell is logged in ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#packers-ami-lookup-found-no-credentials)) | packer reads no profile it is not told about; the source carries `profile = "<profile_name>"` on both the lookup and the source, so the runtime's `credentials.profile_name` is unset or the profile has no live session. | Set the profile; `aws sso login --profile <p>`. |
+| `Timeout waiting for SSH` on every bake ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#every-aws-bake-timed-out-waiting-for-ssh)) | The VPC has no internet gateway, so packer's SSH communicator can never reach the build instance; `session_mechanism: ssm` with a profile makes packer connect through Session Manager. With that declared, the Session Manager plugin is missing on the baking host, the build instance never registered with SSM (no route to the SSM endpoints from the default subnet, the `user_data` bootstrap failed, or the profile lacks the SSM policy), or the bake ran past `ssh_timeout = "15m"`. | Read the packer log of the bake and SSM Fleet Manager for the instance. |
+| `Timeout waiting for SSH` over the SSM tunnel on a Debian chain ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-debian-chain-baked-as-ec2-user-never-authenticated)) | Only the vendor user's `authorized_keys` receives packer's key, so the bake user follows the chain root's family (`admin` for debian); a runtime `ssh_username` or an entry `ssh_username` that names the wrong user brings it back. | Fix or remove that `ssh_username`. |
+| An AMI carrying two volumes in the root slot; instances from it never boot ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-baked-ami-carried-two-root-slot-volumes)) | A device hard-coded for a Debian root, whose root is `/dev/xvda`. The mapping uses the source AMI's real `RootDeviceName`, else the family default, so only a deferred source whose chain root family is unknown to `_chain_root_family` still gets `/dev/sda1`. | Resolve the vendor query, or make the chain root's family one the map knows. |
+| A bake that dies mid-provisioner (`dnf update` killed), or an instance that stops answering SSM after boot ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-1-gb-bake-host-starved-the-package-manager-and-the-ssm-agent)) | A 1 GB `t2.micro` cannot keep the package manager and the SSM agent alive at once. | Bake on `t3.medium` (the OS builder entries' `default_machine_type`); give the instance its own `machine_type`. |
+| `curl: (23)` in the agent provisioner on Debian ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#curl-refused-to-re-download-the-ssm-agent-on-debian)) | The `user_data` bootstrap had already left a root-owned `/tmp/ssm.deb`. The provisioner skips the install when the agent is present and downloads to its own file name. | Nothing; a recurrence means the agent is absent and the download target clashes again. |
+| `sft ssh` hangs on the advertised private address while SSM works ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#sft-ssh-hung-on-an-instance-every-step-had-reported-as-launched)) | The instance root creates `csis-instances` with SSH ingress from `ssh_ingress_security_group_ids` only (opening the shared CIDRs is forbidden), and the gateway relay needs the target in the gateway's own group (`addl_security_groups`). | Check those two lists. |
+| `foreign` AMIs in the state query: our tags, no record ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#orphan-amis-from-failed-and-unrequested-bakes)) | Orphans from failed or unrequested bakes (a stale runner script). | `state import` adopts one, `dispose image` removes a recorded one, the console deregisters the rest. A `foreign` line is never hard drift, but every line is actionable. |
+| `changed` for a child baked in the same run as its parent ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-follow-image-kept-its-generation-time-tags)) | Generation-time tags (a `series-...` parent, a placeholder fingerprint); the packer plugin calls `retag_image` after every bake. | `lineage relabel --runtime <rt>` re-tags any build whose tags still disagree with its record. |
+| `No valid credential sources found ... backend s3 ... the SSO session has expired` from a `tofu plan` after `cloud-preflight` passed, or `AWS Error: ...` from `get_vpc_map_and_default_vpc_id` on any load, GCE work included ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-aws-session-lapsed-mid-cycle-and-then-before-the-preflight-could-say-so)) | The session lapsed mid-run. Environmental, not a defect: `preflight` and the strict state query flag a session expiring within `config.preflight.expected_run_minutes`, and an `sso-session` profile reports no fixed expiry. | `aws sso login --profile noaa`, then `just full-test-legs` or the legs that were running. |
+| `InvocationDoesNotExist` right after `send_command` ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#invocationdoesnotexist-right-after-send_command)) | SSM had not yet registered the invocation. The poll tolerates that code until its deadline ([test_aws_parity_aws.py](../../tests/pipeline/test_aws_parity_aws.py)); any other SSM error still raises. | Nothing; the receipt is written once the poll completes. |
+| A validation error naming `credentials.profile_nme` ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-misspelt-credentials-key-was-silently-dropped)) | The typed `AwsCredentials` refuses a misspelt key, so a typo cannot leave the profile unset with boto3 falling back to `AWS_PROFILE` or nothing. | Fix the key. |
+| `STOPPED (switched off; not drift)` in a `note`, or `cannot run a command on '<name>': it is STOPPED (switched off; not drift)` ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-stopped-machine-was-reported-as-the-provider-could-not-answer)) | The power-state hook separates a machine the operator switched off from an unreachable cloud. | Leave it off, or start it yourself; the system starts one only for a bounded task. |
+| The strict query refuses the launch that finishes an upgrade ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-first-live-replacement-four-traps-in-one-afternoon)) | After `upgrade instance` moves the pin, the booted AMI is behind it by design; with the pending-replacement marker present it is a `note`, without the marker it is drift. | Run the launch; if the marker is gone, `upgrade instance` again. |
 | A replacement writes no aliases (the same entry) | The alias pass waits for a machine launched in the same run; one that never enrolls gets no alias that run (the log says so). | Enroll the machine; the next run writes the alias. |
 
 A disposal's success is read from the cloud, not from the log line:
@@ -1147,11 +1174,11 @@ when the installed version is below it.
 ## Related
 
 - [gcloud-runtime-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-runtime-plugin/README.md): the other cloud runtime type, with the same hook surface on Compute Engine; the Google Cloud family's, released from its own repository.
-- [default-os-plugin](../default-os-plugin/README.md): the OS builders whose runtime entries this plugin resolves to AMIs.
-- [packer-plugin](../packer-plugin/README.md): the image builder that asks this plugin for the `amazon-ebs` source and the session provisioners.
+- [default-os-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/default-os-plugin/README.md): the OS builders whose runtime entries this plugin resolves to AMIs.
+- [packer-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/packer-plugin/README.md): the image builder that asks this plugin for the `amazon-ebs` source and the session provisioners.
 - [aws-tofu-ebs-instance-plugin](../aws-tofu-ebs-instance-plugin/README.md): the instance and storage roots that read this model's networking, profile and session profile.
-- [dummy-plugin](../dummy-plugin/README.md): the extension template.
-- Base classes: [runtime.py](../base/src/cs_image_system/base/models/runtime.py), [cloud_builder.py](../base/src/cs_image_system/base/models/cloud_builder.py), [credentials.py](../base/src/cs_image_system/base/models/credentials.py), [provider_specific_image.py](../base/src/cs_image_system/base/models/provider_specific_image.py), [builder_base_runtime.py](../base/src/cs_image_system/base/basic/builder_base_runtime.py), [abstract_version_checker.py](../base/src/cs_image_system/base/basic/abstract_version_checker.py).
-- Consumers of the hooks: [state_query.py](../engine/src/cs_image_system/engine/state_query.py), [retention.py](../engine/src/cs_image_system/engine/retention.py), [dispose.py](../engine/src/cs_image_system/engine/commands/dispose.py), [verify_instance.py](../base/src/cs_image_system/base/commands/verify_instance.py), [unmount.py](../engine/src/cs_image_system/engine/commands/unmount.py), [relabel.py](../engine/src/cs_image_system/engine/commands/relabel.py), [release.py](../engine/src/cs_image_system/engine/release.py), [power_state.py](../base/src/cs_image_system/base/power_state.py), [provider_aliases.py](../engine/src/cs_image_system/engine/provider_aliases.py), [runtime_facts.py](../engine/src/cs_image_system/engine/commands/runtime_facts.py).
-- [docs/OPERATIONS.md](../../docs/OPERATIONS.md) for the credential contract and the operator's cycles; [docs/DESIGN.md](../../docs/DESIGN.md) for the design; [docs/PLUGINS.md](../../docs/PLUGINS.md) for the package index.
+- [dummy-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/dummy-plugin/README.md): the extension template.
+- Base classes: [runtime.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/runtime.py), [cloud_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/cloud_builder.py), [credentials.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/credentials.py), [provider_specific_image.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/provider_specific_image.py), [builder_base_runtime.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/basic/builder_base_runtime.py), [abstract_version_checker.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/basic/abstract_version_checker.py).
+- Consumers of the hooks: [state_query.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/state_query.py), [retention.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/retention.py), [dispose.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/dispose.py), [verify_instance.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/commands/verify_instance.py), [unmount.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/unmount.py), [relabel.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/relabel.py), [release.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/release.py), [power_state.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/power_state.py), [provider_aliases.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/provider_aliases.py), [runtime_facts.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/runtime_facts.py).
+- [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md) for the credential contract and the operator's cycles; [docs/DESIGN.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/DESIGN.md) for the design; [docs/PLUGINS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/PLUGINS.md) for the package index.
 - [The configuration reference](../../docs/CONFIGURATION.md) -- every field of the YAML this plugin reads, with an example.

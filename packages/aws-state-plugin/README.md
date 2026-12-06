@@ -13,6 +13,20 @@ files wherever those live (the producer's own backend, of whatever type).
 The plugin itself emits no files and runs no commands; the consumers do,
 through the collector.
 
+## Installing
+
+This package is one of the AWS family's three distributions, which
+release together under one number. An operator installs the family
+through the system's `aws` extra:
+
+```sh
+uv tool install 'cs-image-system[aws]'
+```
+
+The system's operations guide says which extra carries which provider,
+and the index form a release takes:
+[OPERATIONS.md, "Installing a release"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md#installing-a-release).
+
 ## What it registers
 
 The entry point, from [pyproject.toml](pyproject.toml):
@@ -53,9 +67,9 @@ instance plugin; this package registers none.
 Source:
 [tf_s3_state_models.py](src/cs_image_system/aws_state_plugin/tf_s3_state_models.py).
 Extends `StateBuilderModel`
-([state_builder.py](../base/src/cs_image_system/base/models/state_builder.py)),
+([state_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/state_builder.py)),
 which adds nothing over `BuilderModel`
-([builder_model.py](../base/src/cs_image_system/base/models/builder_model.py))
+([builder_model.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/builder_model.py))
 except the classification. Unlike the instance and storage builder models,
 a state backend has **no `runtime`** field: it is not a
 `RuntimeEnabledBuilderModel`. The model is a pydantic dataclass; unknown
@@ -64,14 +78,14 @@ naming `variables:`.
 
 Inherited from the base: `name`, `type`, `description`, `aliases`,
 `is_default`, `config`, `gitignore` and `tags`, the common builder fields
-of [CONFIGURATION section 4.1](../../docs/CONFIGURATION.md#41-fields-common-to-every-builder).
+of [CONFIGURATION section 4.1](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#41-fields-common-to-every-builder).
 Of these, `is_default` marks the backend `state_configuration: default`
 resolves to (a second `is_default: true` in the class is refused at
 load), and a `state_configuration:` may name an alias as well as the
 name.
 
 Fields this model adds; the full table, with each field's type, default
-and emission, is [CONFIGURATION section 10, `s3`](../../docs/CONFIGURATION.md#s3),
+and emission, is [CONFIGURATION section 10, `s3`](../../docs/CONFIGURATION.md#the-s3-state-backend),
 and [Configuration reference](#configuration-reference) below repeats it
 with this plugin's reading of each key.
 
@@ -132,7 +146,7 @@ duplicate name first.
 ### `BackendRegistration` and the S3 kind
 
 The registration is type-agnostic: the frozen dataclass in
-[collector.py](../hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py)
+[collector.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py)
 carries what every backend has -- `name`, `type`, `is_default` -- plus the
 type's own settings as an opaque mapping and the *kind* that renders them.
 The collector names no field of any type: it asks the kind for a
@@ -185,7 +199,7 @@ A backend type is a model plus one kind; the next one is a day's work:
 Nothing else changes: the collector, the roots mixin, the runner header,
 the location record and the migration operation render whatever the kind
 returns. The `local` and `gcs` types
-([local-state-plugin](../local-state-plugin/README.md),
+([local-state-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/local-state-plugin/README.md),
 [gcloud-state-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-state-plugin/README.md),
 now the Google Cloud family's, in its own repository) were added this way.
 
@@ -194,7 +208,7 @@ now the Google Cloud family's, in its own repository) were added this way.
 `TofuS3StateBuilder` in
 [tf_s3_state_builder.py](src/cs_image_system/aws_state_plugin/tf_s3_state_builder.py)
 extends `StateBuilderBase`
-([builder_base_state.py](../base/src/cs_image_system/base/basic/builder_base_state.py))
+([builder_base_state.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/basic/builder_base_state.py))
 and implements no hooks: it generates nothing and defers nothing. It exists
 so the registry can pair the model with a builder class. Everything the
 backend causes to appear is emitted by the **consumers** (the instance,
@@ -222,7 +236,7 @@ storage and identity roots) through the collector:
    quoted. The list is empty, and no file is written, when backends are
    disabled or the workspace is unbound.
 4. **How `init` consumes it.** `TerraformRootMixin` in
-   [roots.py](../tofu-roots/src/cs_image_system/tofu_roots/roots.py)
+   [roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/roots.py)
    builds the arguments:
    - a **dry run** initializes without the backend:
      `init -backend=false`. Providers are installed and the emission is
@@ -242,7 +256,7 @@ storage and identity roots) through the collector:
      inits with `init -input=false -migrate-state -force-copy -backend-config=<file>`
      instead, between a `state-migration begin` and a `state-migration finish`
      step (see "Where state lives" in
-     [docs/OPERATIONS.md](../../docs/OPERATIONS.md)).
+     [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md)).
 5. **Remote state between roots.** A consumer calls
    `reference_remote_state(consumer, producer)`; `generate_remote_state_datasources`
    then writes `data "terraform_remote_state" "<producer label>"` with
@@ -276,15 +290,15 @@ there is one partial configuration per root; the four S3 ones all carry
 
 | Workspace | File |
 |---|---|
-| `open-tofu` (AWS instances) | [open-tofu-instance-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tfbackend.hcl) |
-| `aws-ebs` | [aws-ebs-storage-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tfbackend.hcl) |
-| `aws-efs` | [aws-efs-storage-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/storage/aws-efs/storage-generation/aws-efs-storage-generation.tfbackend.hcl) |
-| `aws-s3` | [aws-s3-storage-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/storage/aws-s3/storage-generation/aws-s3-storage-generation.tfbackend.hcl) |
+| `open-tofu` (AWS instances) | [open-tofu-instance-generation.tfbackend.hcl](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tfbackend.hcl) |
+| `aws-ebs` | [aws-ebs-storage-generation.tfbackend.hcl](../../tests/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tfbackend.hcl) |
+| `aws-efs` | [aws-efs-storage-generation.tfbackend.hcl](../../tests/golden/generated/storage/aws-efs/storage-generation/aws-efs-storage-generation.tfbackend.hcl) |
+| `aws-s3` | [aws-s3-storage-generation.tfbackend.hcl](../../tests/golden/generated/storage/aws-s3/storage-generation/aws-s3-storage-generation.tfbackend.hcl) |
 
-The two docker roots' files,
-[tofu-docker-instance-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/instance-image/tofu-docker/instance-generation/tofu-docker-instance-generation.tfbackend.hcl)
+In cs-image-system's shared golden, the two docker roots' files,
+[tofu-docker-instance-generation.tfbackend.hcl](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/fixtures/golden/generated/instance-image/tofu-docker/instance-generation/tofu-docker-instance-generation.tfbackend.hcl)
 and
-[docker-volume-storage-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/storage/docker-volume/storage-generation/docker-volume-storage-generation.tfbackend.hcl),
+[docker-volume-storage-generation.tfbackend.hcl](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/fixtures/golden/generated/storage/docker-volume/storage-generation/docker-volume-storage-generation.tfbackend.hcl),
 are `local` renderings (a `path` line alone) and are not this plugin's.
 
 The `open-tofu` file, in full:
@@ -300,7 +314,7 @@ profile = "noaa"
 ```
 
 The consumer side, in
-[open-tofu-instance-generation.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf):
+[open-tofu-instance-generation.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf):
 the empty `backend "s3" {}` inside `terraform {}`, and four
 `data "terraform_remote_state"` blocks. Three (`aws_efs`, `aws_ebs`,
 `aws_s3`) carry `backend = "s3"` and a `config` naming the PRODUCER's
@@ -310,13 +324,13 @@ region and the profile; the fourth (`docker_volume`) carries
 disk.
 
 The runner scripts,
-[run-storage.sh](../../tests/fixtures/golden/generated/storage/run-storage.sh)
+[run-storage.sh](../../tests/golden/generated/storage/run-storage.sh)
 and
-[run-instance-image.sh](../../tests/fixtures/golden/generated/instance-image/run-instance-image.sh),
+[run-instance-image.sh](../../tests/golden/generated/instance-image/run-instance-image.sh),
 carry the `# state: workspace ... -> s3://...` header lines and, per root,
 `tofu init -input=false -reconfigure -backend-config=<file>` before the
 plan. The golden's
-[meta-state/state-locations.yaml](../../tests/fixtures/golden/meta-state/state-locations.yaml)
+[meta-state/state-locations.yaml](../../tests/golden/meta-state/state-locations.yaml)
 is the location record the same run writes.
 
 This plugin calls no `tfmodules/` module.
@@ -324,7 +338,7 @@ This plugin calls no `tfmodules/` module.
 ## Example configuration
 
 From the test fixture. The default backend,
-[cfg/state-backends-2.yml](../../tests/fixtures/config/cfg/state-backends-2.yml):
+[cfg/state-backends-2.yml](../../tests/fixture/cfg/state-backends-2.yml):
 
 ```yaml
 state_backends:
@@ -339,7 +353,7 @@ state_backends:
 ```
 
 A second, non-default backend,
-[cfg/state-backends.yml](../../tests/fixtures/config/cfg/state-backends.yml):
+[cfg/state-backends.yml](../../tests/fixture/cfg/state-backends.yml):
 
 ```yaml
 state_backends:
@@ -353,7 +367,7 @@ state_backends:
 ```
 
 A consumer naming the backend, from
-[cfg/instance-builders.yml](../../tests/fixtures/config/cfg/instance-builders.yml):
+[cfg/instance-builders.yml](../../tests/fixture/cfg/instance-builders.yml):
 
 ```yaml
 instance_builders:
@@ -366,13 +380,13 @@ instance_builders:
 ```
 
 The fixture's storage roots name `s3-east1` in
-[cfg/storage-builders.yml](../../tests/fixtures/config/cfg/storage-builders.yml).
+[cfg/storage-builders.yml](../../tests/fixture/cfg/storage-builders.yml).
 A root that omits `state_configuration:` gets `default`, which inherits its
 runtime's `state_configuration` when that names a backend, else resolves to
 the one entry with `is_default: true` -- `s3-east2` here. The live
 configuration keeps every root on its default backend by decision.
 
-The gate, in [cfg/_config.yml](../../tests/fixtures/config/cfg/_config.yml):
+The gate, in [cfg/_config.yml](../../tests/fixture/cfg/_config.yml):
 
 ```yaml
 config:
@@ -405,7 +419,7 @@ cover that key. In CI the read-only role (`AWS_ROLE_ARN`) carries read on
 the state bucket and the write role (`AWS_APPLY_ROLE_ARN`) read/write on
 this configuration's state prefix; the `live` job never plans against
 remote state because a plan needs the bucket (see
-[docs/OPERATIONS.md](../../docs/OPERATIONS.md), "The `live` job").
+[docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md), "The `live` job").
 
 **Credentials.** The plugin passes exactly one credential hint to tofu:
 `profile`, written as `profile = "<name>"` into the `.tfbackend.hcl` and
@@ -660,19 +674,23 @@ backend or the location record. `state-locations.yaml` is read by
 `validate`'s move guard and by `state-migration begin`.
 
 **Tests that pin the behaviour.**
-[tests/test_terraform_collector.py](../../tests/test_terraform_collector.py)
-(the partial block, the file contents, the gate, default resolution,
+[tests/test_terraform_collector.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_terraform_collector.py)
+(cs-image-system's: the partial block, the gate, default resolution,
 duplicate registration, the chain, rebinding, collisions, cross-backend
-reads, the backend record);
-[tests/test_roots_with_a_state_backend.py](../../tests/test_roots_with_a_state_backend.py)
+reads) and its S3 cases here,
+[tests/pipeline/test_terraform_collector_aws.py](../../tests/pipeline/test_terraform_collector_aws.py)
+(the S3 file contents, the normalised key, the backend record);
+[tests/test_roots_with_a_state_backend.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_roots_with_a_state_backend.py)
 (the `init` arguments in dry and real runs, the runner's init) and the roots
-library's own [test_roots.py](../tofu-roots/tests/test_roots.py) (the backend
+library's own [test_roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/tests/test_roots.py) (the backend
 file path);
-[tests/test_state_locations.py](../../tests/test_state_locations.py)
-(every root resolves and is recorded, the runtime rung, collisions and
-undeclared names refused, the move guard with and without deployed
-resources, the migration operation over a fake tofu, the dry-run refusal);
-[tests/test_state_encryption.py](../../tests/test_state_encryption.py)
+[tests/test_state_locations.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_state_locations.py)
+(cs-image-system's: every root resolves and is recorded, the runtime rung,
+collisions and undeclared names refused, the move guard with and without
+deployed resources, the migration operation over a fake tofu, the dry-run
+refusal) and its S3 cases here,
+[tests/pipeline/test_state_locations_aws.py](../../tests/pipeline/test_state_locations_aws.py);
+[tests/pipeline/test_state_encryption_aws.py](../../tests/pipeline/test_state_encryption_aws.py)
 (every declared and emitted S3 backend encrypts); and the golden
 comparison, which pins every emitted `.tfbackend.hcl`, remote-state block
 and runner header.
@@ -680,7 +698,7 @@ and runner header.
 ## When it fails
 
 Incidents that have happened, with their cause and fix, are recorded on
-[INCIDENTS.md](../../docs/INCIDENTS.md); what follows keeps each
+[INCIDENTS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md); what follows keeps each
 failure's symptom, its meaning and what to do.
 
 The first thing to touch the bucket is tofu's `init`, so most symptoms
@@ -720,29 +738,31 @@ arrive from tofu; the rest are the load's and `validate`'s refusals.
   and [cs-image-system-gcloud-tofu-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-tofu-plugin/README.md)
   (the Google Cloud family's, in its own repository): the
   consumers whose `state_configuration:` names a backend.
-- [cs-image-system-local-state-plugin](../local-state-plugin/README.md) and
+- [cs-image-system-local-state-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/local-state-plugin/README.md) and
   [cs-image-system-gcloud-state-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-state-plugin/README.md)
   (the Google Cloud family's, in its own repository): the
   other two backend types, built on the same collector contract.
-- [contract state.py](../contract/src/cs_image_system/contract/state.py):
+- [contract state.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/contract/src/cs_image_system/contract/state.py):
   `BackendRegistration`, `StateLocation`, the `BackendKindProtocol` this
   plugin's kind implements and the `StateBackendModelProtocol` its model
   satisfies.
-- [hashicorp-utils collector.py](../hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py):
+- [hashicorp-utils collector.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py):
   `TerraformCollector`, `RemoteStateReference`, and the generators for the
   terraform block, the partial configuration and the remote-state data
   sources; the core hands it the registrations at load.
-- [hashicorp-utils roots.py](../tofu-roots/src/cs_image_system/tofu_roots/roots.py):
+- [hashicorp-utils roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/roots.py):
   `TerraformRootMixin`, the `init` argument rules and the deferred sequence.
-- [tests/test_terraform_collector.py](../../tests/test_terraform_collector.py)
-  and [tests/test_roots_with_a_state_backend.py](../../tests/test_roots_with_a_state_backend.py): the unit
+- [tests/test_terraform_collector.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_terraform_collector.py)
+  and [tests/test_roots_with_a_state_backend.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_roots_with_a_state_backend.py): the unit
   tests that pin the backend block, the partial configuration and the init
   arguments.
-- [tests/test_state_encryption.py](../../tests/test_state_encryption.py):
+- [tests/pipeline/test_state_encryption_aws.py](../../tests/pipeline/test_state_encryption_aws.py):
   the test that requires every declared and emitted S3 backend to encrypt.
-- [tests/test_state_locations.py](../../tests/test_state_locations.py):
+- [tests/test_state_locations.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_state_locations.py):
   the location, collision, move-guard and migration tests.
-- [docs/CONFIGURATION.md](../../docs/CONFIGURATION.md), section 10: the
-  configuration manual's entry for `cfg/state-backends*.yml`.
-- [docs/OPERATIONS.md](../../docs/OPERATIONS.md): the operator's view of
+- [docs/CONFIGURATION.md](../../docs/CONFIGURATION.md#the-s3-state-backend):
+  this repository's reference for the `s3` backend's fields; the system's
+  [section 10](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#10-cfgstate-backendsyml)
+  says how every root's backend resolves in `cfg/state-backends*.yml`.
+- [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md): the operator's view of
   state, dry runs, runner scripts and "Where state lives".

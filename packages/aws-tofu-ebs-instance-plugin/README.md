@@ -18,7 +18,7 @@ lines, the detach and decommission whitelists, the ephemeral sequence,
 the finalization hooks, the storage state machine, `RecordedStorage` and
 the state query -- is `TofuInstanceBuilderBase` and
 `TofuStorageBuilderBase` in
-[cs-image-system-tofu-roots](../tofu-roots/README.md#the-terraform-roots),
+[cs-image-system-tofu-roots](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/README.md#the-terraform-roots),
 and this package subclasses them and answers their hooks with what is
 AWS: the `aws` provider configured with the runtime's region and
 profile, the `aws_instance` and `aws_storage_*` modules, the AMI
@@ -31,9 +31,23 @@ transition scripts. The GCE root (`tofu-gce`, in
 [cs-image-system-gcloud-tofu-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-tofu-plugin/README.md),
 the Google Cloud family's, released from its own repository) and the
 container root (`tofu-docker`, in
-[cs-image-system-docker-plugin](../docker-plugin/README.md)) are
+[cs-image-system-docker-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/docker-plugin/README.md)) are
 sibling subclasses of the same bases, not subclasses of this package,
 and neither depends on it.
+
+## Installing
+
+This package is one of the AWS family's three distributions, which
+release together under one number. An operator installs the family
+through the system's `aws` extra:
+
+```sh
+uv tool install 'cs-image-system[aws]'
+```
+
+The system's operations guide says which extra carries which provider,
+and the index form a release takes:
+[OPERATIONS.md, "Installing a release"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md#installing-a-release).
 
 ## What it registers
 
@@ -71,7 +85,7 @@ The version checkers are selected by an **executable** entry, not by a
 builder: an entry in `cfg/executables.yml` with `type: tofu` is checked by
 `TofuVersionChecker`, which runs `<binary> --version -json` and reads
 `terraform_version`. The class is tofu-roots'
-([tofu_instance_builder.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_instance_builder.py)),
+([tofu_instance_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_instance_builder.py)),
 and every terraform root plugin registers it, so a tree whose roots are
 on one provider alone still has its tofu checked; the registry takes the
 one class from several plugins as one registration.
@@ -97,14 +111,14 @@ name `tf-aws`.
 All models are pydantic dataclasses (`CSIS_MODEL_CONFIG`): unknown keys are
 refused at load. The base class chain is
 `NameTyped -> BuilderModel -> RuntimeEnabledBuilderModel -> InstanceBuilderModel | StorageBuilderModel`
-in [builder_model.py](../base/src/cs_image_system/base/models/builder_model.py),
-[instance_builder.py](../base/src/cs_image_system/base/models/instance_builder.py)
-and [storage_builder.py](../base/src/cs_image_system/base/models/storage_builder.py).
+in [builder_model.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/builder_model.py),
+[instance_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/instance_builder.py)
+and [storage_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/storage_builder.py).
 
 The fields every builder inherits (`name`, `type`, `description`,
 `aliases`, `executable`, `is_default`, `config`, `gitignore`, `tags`,
 and `runtime` for a runtime-enabled builder) are tabled in
-[CONFIGURATION 4.1](../../docs/CONFIGURATION.md#41-fields-common-to-every-builder). What they
+[CONFIGURATION 4.1](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#41-fields-common-to-every-builder). What they
 mean here: `name` is normalized (lowercase, spaces to `_`) and `/` and
 `\` are refused; `type` is the service name that selects the plugin
 class; `executable` names an entry in `cfg/executables.yml`; `is_default`
@@ -121,13 +135,13 @@ The base refuses a `parameters:` key on any builder with a message naming
 Defined in
 [tf_instance_models.py](src/cs_image_system/aws_tofu_ebs_instance_plugin/tf_instance_models.py).
 Extends `TofuInstanceBuilderModelBase`
-([tofu_models.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
+([tofu_models.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
 which declares the three fields below for every terraform instance root
 whatever its provider and itself extends `InstanceBuilderModel`
-([instance_builder.py](../base/src/cs_image_system/base/models/instance_builder.py)),
+([instance_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/instance_builder.py)),
 which adds no fields of its own over `RuntimeEnabledBuilderModel`. This
 model adds nothing; it sets `type` to `tofu`. The
-field table is [CONFIGURATION 8.1](../../docs/CONFIGURATION.md#81-instance-builders); what the
+field table is [CONFIGURATION 8.1](../../docs/CONFIGURATION.md#the-tofu-instance-builder); what the
 fields mean here:
 
 - `executable` defaults to `"tofu"`, overriding the base default of None.
@@ -147,8 +161,8 @@ images), `parameters:` (refused).
 ### The `Instance` item this builder reads
 
 The builder consumes base `Instance` items from
-[instance.py](../base/src/cs_image_system/base/models/instance.py), whose
-field table is [CONFIGURATION 11.3](../../docs/CONFIGURATION.md#113-instances). The fields that
+[instance.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/instance.py), whose
+field table is [CONFIGURATION 11.3](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#113-instances). The fields that
 reach the emission, and what they mean here:
 
 - `type` (`default`): the instance builder, by name or alias; any
@@ -188,14 +202,14 @@ A per-instance `groups:` key is refused: ownership lives on the image.
 Defined in
 [tf_storage_models.py](src/cs_image_system/aws_tofu_ebs_instance_plugin/tf_storage_models.py).
 Extends `TofuStorageBuilderModelBase`
-([tofu_models.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
+([tofu_models.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
 which declares `executable`, `required_plugins`, `state_configuration`
 and `variables` for every terraform storage root whatever its provider,
 over `StorageBuilderModel`
-([storage_builder.py](../base/src/cs_image_system/base/models/storage_builder.py)),
+([storage_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/storage_builder.py)),
 which adds the private `_storages` list the loader fills with the builder's
 storage items. This model adds nothing; it sets `type` to `tf-aws`. The field table is
-[CONFIGURATION 8.2](../../docs/CONFIGURATION.md#82-storage-builders): `executable` defaults to
+[CONFIGURATION 8.2](../../docs/CONFIGURATION.md#the-aws-storage-builders): `executable` defaults to
 `"tofu"`; `required_plugins` is as for the instance builder, empty meaning
 `aws` from `hashicorp/aws`; `state_configuration` (`default`) is the state
 backend by name, resolving through the same chain (the runtime's, then
@@ -205,7 +219,7 @@ inputs to the module call, and each subclass narrows the type.
 ### The `variables:` models
 
 `ModuleVariables`
-([module_variables.py](../base/src/cs_image_system/base/models/module_variables.py))
+([module_variables.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/module_variables.py))
 is the base: every field is optional and `None` means "not declared", so the
 module's own default applies. `as_module_args()` returns the declared fields
 except `tags`; `merged_tags(item_tags)` puts the builder's tags under the
@@ -249,8 +263,8 @@ Its `variables` are `S3Variables` (`force_destroy`, `tags`).
 ### The `Storage` item the storage builders read
 
 Base `Storage` from
-[storage.py](../base/src/cs_image_system/base/models/storage.py), whose
-field table is [CONFIGURATION 11.4](../../docs/CONFIGURATION.md#114-storages). What these
+[storage.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/models/storage.py), whose
+field table is [CONFIGURATION 11.4](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#114-storages). What these
 builders read, and which of them:
 
 - `type` (`default`): the storage builder, by name or alias; read by all.
@@ -292,14 +306,14 @@ finalization the runner calls `pre_finalize_phase`, then the phase's deferred
 commands, then `post_finalize_phase`. A file for phase `P` of builder `B` is
 written at `<B>/<P>/<B>-<P>[-<label>]<suffix>`; the backend/init plumbing
 comes from `TerraformRootMixin` in
-[roots.py](../tofu-roots/src/cs_image_system/tofu_roots/roots.py).
+[roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/roots.py).
 
 The hooks the runner calls are implemented once, on the neutral bases in
 tofu-roots, and the numbered descriptions below are of those base
 methods as they behave on this root: what is AWS in each is this
 package's answer to a named hook of the base (the full hook table, with
 the GCE and container answers beside the AWS ones, is in
-[The terraform roots](../tofu-roots/README.md#the-terraform-roots)).
+[The terraform roots](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/README.md#the-terraform-roots)).
 
 ### `TofuInstanceBuilder` (phase `instance-generation`)
 
@@ -381,7 +395,7 @@ or `(var.enrollment_token != "" ? var.enrollment_token : <group
 builder's token reference>)` when the group's identity plugin supplies one.
 
 **Launch parameters.** `compute_launch_params()` in
-[launch_params.py](../base/src/cs_image_system/base/launch_params.py)
+[launch_params.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/launch_params.py)
 derives, from validated configuration only: the image, the pinned build (or
 `unbound`), the owning group (the image's), the identity type, the mounts
 (storage, capability type, builder, mount point, group, share mode,
@@ -419,7 +433,7 @@ when a backend is bound, else bare `init`. No `plan` runs at generation.
 The **deferred** commands (these are what `run-instance-image.sh` contains)
 come from the base's `get_commands_to_run_after` through
 `gated_apply_commands()`: the gated apply sequence of
-[OPERATIONS.md "The apply gate"](../../docs/OPERATIONS.md#the-apply-gate), run in the root
+[OPERATIONS.md "The apply gate"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md#the-apply-gate), run in the root
 directory. For this root that is `rm -f tfplan`; `tofu init -input=false
 -reconfigure` with `-backend-config=<file>` when a backend is bound;
 `cs-image-system --root-dir ... --no-dry-run unmount storage --instance <i>
@@ -500,7 +514,7 @@ builder owns declared storages or recorded storages that left the YAML.
 
 **Storage state machine.** The YAML declares the *requested* state; the
 authoritative current state is in `meta-state`. The legality rules are in
-[storage_state.py](../engine/src/cs_image_system/engine/storage_state.py):
+[storage_state.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/storage_state.py):
 
 | From | To | Conditions |
 |---|---|---|
@@ -598,33 +612,33 @@ applies.
 Everything below is from the frozen golden emission over the test fixture.
 
 Instance root (`open-tofu`), under
-[generated/instance-image/open-tofu/instance-generation/](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/):
+[generated/instance-image/open-tofu/instance-generation/](../../tests/golden/generated/instance-image/open-tofu/instance-generation/):
 
 | File | Content |
 |---|---|
-| [open-tofu-instance-generation.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf) | `terraform {}` with `required_providers` and `backend "s3" {}`; `provider "aws"` (region `us-east-2`, profile `noaa`, alias `open_tofu`); `variable "test_ami_id"`, `variable "test2_ami_id"`, `variable "enrollment_token"`; `data "terraform_remote_state"` for `aws_efs`, `aws_ebs`, `aws_s3`, `docker_volume` (no identity root: the fixture's groups are POSIX ones, their gids literal); `data "aws_vpc"` and `resource "aws_security_group" "csis_instances"` |
-| [open-tofu-instance-generation-instance-test2.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test2.tf) | `module "instance_test2"` calling `../../../../../tfmodules/aws_instance` with `ami_id = var.test2_ami_id`, `ami_name_pattern = "imgfile-basic-dask-pckr-ebs-ans*"`, `instance_type = "t3.medium"`, the security groups, `subnet_id`, `iam_instance_profile`, `user_data = templatefile(...)`, and `ebs_volumes` for `mnt_data` on `/dev/xvdf` |
-| [open-tofu-instance-generation-instance-test.tf](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test.tf) | the same shape for `test`, with no storages |
-| [user-data-test2.sh.tftpl](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/user-data-test2.sh.tftpl) | the launch script: hostname, the `mnt_data` mount at `/mnt/data`, the `coops` subtree with mode `2770`; no enrollment block, since the owning group is a POSIX one |
-| [open-tofu-instance-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tfbackend.hcl) | `bucket`, `key = "statefiles/csia-image-system-test/open_tofu.tfstate"`, `region`, `encrypt = true`, `use_lockfile = true`, `profile` |
-| [run-instance-image.sh](../../tests/fixtures/golden/generated/instance-image/run-instance-image.sh) | the deferred sequence per root, each step entered through `cs-image-system materialize .`: `rm -f tfplan`, `init -input=false -reconfigure -backend-config=...`, `plan -input=false -out=tfplan`, `gate-plan` (no apply: the fixture sets `apply_instances: false`) |
+| [open-tofu-instance-generation.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tf) | `terraform {}` with `required_providers` and `backend "s3" {}`; `provider "aws"` (region `us-east-2`, profile `noaa`, alias `open_tofu`); `variable "test_ami_id"`, `variable "test2_ami_id"`, `variable "enrollment_token"`; `data "terraform_remote_state"` for `aws_efs`, `aws_ebs`, `aws_s3`, `docker_volume` (no identity root: the fixture's groups are POSIX ones, their gids literal); `data "aws_vpc"` and `resource "aws_security_group" "csis_instances"` |
+| [open-tofu-instance-generation-instance-test2.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test2.tf) | `module "instance_test2"` calling `../../../../../tfmodules/aws_instance` with `ami_id = var.test2_ami_id`, `ami_name_pattern = "imgfile-basic-dask-pckr-ebs-ans*"`, `instance_type = "t3.medium"`, the security groups, `subnet_id`, `iam_instance_profile`, `user_data = templatefile(...)`, and `ebs_volumes` for `mnt_data` on `/dev/xvdf` |
+| [open-tofu-instance-generation-instance-test.tf](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation-instance-test.tf) | the same shape for `test`, with no storages |
+| [user-data-test2.sh.tftpl](../../tests/golden/generated/instance-image/open-tofu/instance-generation/user-data-test2.sh.tftpl) | the launch script: hostname, the `mnt_data` mount at `/mnt/data`, the `coops` subtree with mode `2770`; no enrollment block, since the owning group is a POSIX one |
+| [open-tofu-instance-generation.tfbackend.hcl](../../tests/golden/generated/instance-image/open-tofu/instance-generation/open-tofu-instance-generation.tfbackend.hcl) | `bucket`, `key = "statefiles/csia-image-system-test/open_tofu.tfstate"`, `region`, `encrypt = true`, `use_lockfile = true`, `profile` |
+| [run-instance-image.sh](../../tests/golden/generated/instance-image/run-instance-image.sh) | the deferred sequence per root, each step entered through `cs-image-system materialize .`: `rm -f tfplan`, `init -input=false -reconfigure -backend-config=...`, `plan -input=false -out=tfplan`, `gate-plan` (no apply: the fixture sets `apply_instances: false`) |
 
 Storage roots, under
-[generated/storage/](../../tests/fixtures/golden/generated/storage/):
+[generated/storage/](../../tests/golden/generated/storage/):
 
 | File | Content |
 |---|---|
-| [aws-ebs/storage-generation/aws-ebs-storage-generation.tf](../../tests/fixtures/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tf) | terraform block, `provider "aws"` alias `aws_ebs`; no remote state of an identity root, since the fixture's gids are literal |
-| [aws-ebs/storage-generation/aws-ebs-storage-generation-storage-mnt_data.tf](../../tests/fixtures/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation-storage-mnt_data.tf) | `module "storage_mnt_data"` against `tfmodules/aws_storage_ebs`: `volume_type = "gp3"`, `encrypted = true`, `name`, `size = 100`, `subnet_id`, merged `tags`; `output "storage_mnt_data"` |
-| [aws-efs/storage-generation/aws-efs-storage-generation-storage-efs_storage.tf](../../tests/fixtures/golden/generated/storage/aws-efs/storage-generation/aws-efs-storage-generation-storage-efs_storage.tf) | `module "storage_efs_storage"`: `performance_mode`, `encrypted`, `transition_to_ia = "AFTER_30_DAYS"`, `access_points` for `coops` and `stofs` with their declared gids (`3102`, `3103`, literal: the groups are POSIX ones) and permissions `2775` |
-| [aws-s3/storage-generation/aws-s3-storage-generation-storage-default_bucket.tf](../../tests/fixtures/golden/generated/storage/aws-s3/storage-generation/aws-s3-storage-generation-storage-default_bucket.tf) | `module "storage_default_bucket"`: `bucket_name`, `lifecycle_rules` (30 days to `STANDARD_IA`), `public_read = true`, merged `tags` |
-| `<B>-storage-generation.tfbackend.hcl` | one per root, e.g. [aws-ebs-storage-generation.tfbackend.hcl](../../tests/fixtures/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tfbackend.hcl) |
-| [run-storage.sh](../../tests/fixtures/golden/generated/storage/run-storage.sh) | the deferred sequence per root |
+| [aws-ebs/storage-generation/aws-ebs-storage-generation.tf](../../tests/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tf) | terraform block, `provider "aws"` alias `aws_ebs`; no remote state of an identity root, since the fixture's gids are literal |
+| [aws-ebs/storage-generation/aws-ebs-storage-generation-storage-mnt_data.tf](../../tests/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation-storage-mnt_data.tf) | `module "storage_mnt_data"` against `tfmodules/aws_storage_ebs`: `volume_type = "gp3"`, `encrypted = true`, `name`, `size = 100`, `subnet_id`, merged `tags`; `output "storage_mnt_data"` |
+| [aws-efs/storage-generation/aws-efs-storage-generation-storage-efs_storage.tf](../../tests/golden/generated/storage/aws-efs/storage-generation/aws-efs-storage-generation-storage-efs_storage.tf) | `module "storage_efs_storage"`: `performance_mode`, `encrypted`, `transition_to_ia = "AFTER_30_DAYS"`, `access_points` for `coops` and `stofs` with their declared gids (`3102`, `3103`, literal: the groups are POSIX ones) and permissions `2775` |
+| [aws-s3/storage-generation/aws-s3-storage-generation-storage-default_bucket.tf](../../tests/golden/generated/storage/aws-s3/storage-generation/aws-s3-storage-generation-storage-default_bucket.tf) | `module "storage_default_bucket"`: `bucket_name`, `lifecycle_rules` (30 days to `STANDARD_IA`), `public_read = true`, merged `tags` |
+| `<B>-storage-generation.tfbackend.hcl` | one per root, e.g. [aws-ebs-storage-generation.tfbackend.hcl](../../tests/golden/generated/storage/aws-ebs/storage-generation/aws-ebs-storage-generation.tfbackend.hcl) |
+| [run-storage.sh](../../tests/golden/generated/storage/run-storage.sh) | the deferred sequence per root |
 
 Meta-state written from these lifecycles:
-[meta-state/launch-params.yaml](../../tests/fixtures/golden/meta-state/launch-params.yaml)
+[meta-state/launch-params.yaml](../../tests/golden/meta-state/launch-params.yaml)
 (the recorded launch parameters) and
-[meta-state/storage.yaml](../../tests/fixtures/golden/meta-state/storage.yaml)
+[meta-state/storage.yaml](../../tests/golden/meta-state/storage.yaml)
 (the storage read-model: builder, plugin, cardinality, attachments, states).
 A real run with applies on also writes, through the base package's
 after-apply hooks, `storage-state.yaml` (the storage transitions), `pins.yaml`
@@ -643,7 +657,7 @@ the workspace directory; absolute paths and remote URLs pass through.
 ## Example configuration
 
 From the test fixture. The instance builder,
-[cfg/instance-builders.yml](../../tests/fixtures/config/cfg/instance-builders.yml):
+[cfg/instance-builders.yml](../../tests/fixture/cfg/instance-builders.yml):
 
 ```yaml
 instance_builders:
@@ -660,7 +674,7 @@ instance_builders:
 ```
 
 The storage builders,
-[cfg/storage-builders.yml](../../tests/fixtures/config/cfg/storage-builders.yml):
+[cfg/storage-builders.yml](../../tests/fixture/cfg/storage-builders.yml):
 
 ```yaml
 storage_builders:
@@ -698,7 +712,7 @@ storage_builders:
 ```
 
 The executable both name,
-[cfg/executables.yml](../../tests/fixtures/config/cfg/executables.yml):
+[cfg/executables.yml](../../tests/fixture/cfg/executables.yml):
 
 ```yaml
 executables:
@@ -708,7 +722,7 @@ executables:
     version: ">1,<2"
 ```
 
-The storages, [storages/storage0.yaml](../../tests/fixtures/config/storages/storage0.yaml):
+The storages, [storages/storage0.yaml](../../tests/fixture/storages/storage0.yaml):
 
 ```yaml
 storages:
@@ -744,7 +758,7 @@ storages:
 `mnt_data` has no `type:`, so it belongs to `aws-ebs` (`is_default: true`).
 
 An instance that mounts it,
-[instances/instances.yaml](../../tests/fixtures/config/instances/instances.yaml):
+[instances/instances.yaml](../../tests/fixture/instances/instances.yaml):
 
 ```yaml
 instances:
@@ -764,7 +778,7 @@ instances:
 `imgfile-basic-dask`, which is on `mnt_data`'s allowed list.
 
 The flags that gate the roots, in
-[cfg/_config.yml](../../tests/fixtures/config/cfg/_config.yml) under
+[cfg/_config.yml](../../tests/fixture/cfg/_config.yml) under
 `config:`: `use_state_backends: true`, `apply_instances: false`,
 `apply_storage: false`, `module_source_base: ../tfmodules`. The optional
 `require_released_builds: true` makes a validator refuse an instance pinned
@@ -781,8 +795,8 @@ runtime builder the builder entry's `runtime:` names
 model in
 [aws_runtime_models.py](../aws-runtime-plugin/src/cs_image_system/aws_runtime/aws_runtime_models.py)).
 The manuals' versions of the same facts are
-[CONFIGURATION.md section 4](../../docs/CONFIGURATION.md) (the runtime
-fields) and [OPERATIONS.md "Credentials contract"](../../docs/OPERATIONS.md).
+[CONFIGURATION.md, "The `aws` runtime"](../../docs/CONFIGURATION.md#the-aws-runtime) (the runtime
+fields) and [OPERATIONS.md "Credentials contract"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md).
 
 **Python packages.** From [pyproject.toml](pyproject.toml):
 `cs-image-system-contract` and `cs-image-system-base` (the contract and
@@ -797,7 +811,7 @@ an AWS root, and the reason this package is the one root plugin that
 pulls `boto3` in) and `pydantic`. Nothing else in the workspace depends
 on this package: the GCE and container roots subclass the same bases
 directly, which the neutral-root test
-([tests/test_neutral_tofu_root.py](../../tests/test_neutral_tofu_root.py))
+([tests/test_neutral_tofu_root.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_neutral_tofu_root.py))
 holds them to.
 
 | Prerequisite | Why | How the plugin finds it |
@@ -826,16 +840,16 @@ The fields of the builder models this plugin owns
 (`TofuInstanceBuilderModel`, `TofuStorageBuilderModel` and its three
 subclasses, the `variables:` models) and of the `Instance`,
 `StorageMapping` and `Storage` items the builders read are tabled in
-[CONFIGURATION 8.1](../../docs/CONFIGURATION.md#81-instance-builders),
-[8.2](../../docs/CONFIGURATION.md#82-storage-builders), [11.3](../../docs/CONFIGURATION.md#113-instances) and
-[11.4](../../docs/CONFIGURATION.md#114-storages); the Models section above says what each means
+[CONFIGURATION 8.1](../../docs/CONFIGURATION.md#the-tofu-instance-builder),
+[8.2](../../docs/CONFIGURATION.md#the-aws-storage-builders), [11.3](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#113-instances) and
+[11.4](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#114-storages); the Models section above says what each means
 here, naming the ones that are accepted but not read. This section lists
 everything else the plugin reads: the `config:` keys, the runtime fields,
 the executable entry, the meta-state it consults, and the run options
 that change its output.
 
 The `config:` keys in `cfg/_config.yml` (and in overlays) are tabled in
-[CONFIGURATION 2.3](../../docs/CONFIGURATION.md#23-config-keys-the-code-reads); this plugin
+[CONFIGURATION 2.3](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md#23-config-keys-the-code-reads); this plugin
 reads five. `apply_instances` (bool or a list naming builders or
 runtimes, `false`) decides whether the instance root's runner carries
 `apply-check` + `apply`, and with it the ephemeral verify/teardown
@@ -886,7 +900,7 @@ facts of undeclared storages: builder, bucket name),
 `teardown_after`), `instance-state.yaml` (the generation counters behind
 the canonical hostname) and `aliases.txt` (the alias pool). What every
 file holds and who writes it is
-[OPERATIONS.md "Meta-state"](../../docs/OPERATIONS.md#meta-state-config-rootmeta-state).
+[OPERATIONS.md "Meta-state"](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md#meta-state-config-rootmeta-state).
 
 Run options that change the emission: `--dry-run` (the default) versus
 `--no-dry-run`; `--only-runtime <rt>` and `--apply-runtime <rt>`; `--overlay`
@@ -1059,12 +1073,12 @@ printed and recorded in `generated/run-summary.json` under
 - A builder `name` containing `/` or `\` is refused.
 
 **At `validate` (and at the start of every `run`).** Base validators, in
-[validation_rules.py](../engine/src/cs_image_system/engine/validation_rules.py),
-[launch_params.py](../base/src/cs_image_system/base/launch_params.py),
-[lineage.py](../base/src/cs_image_system/base/lineage.py),
-[release.py](../engine/src/cs_image_system/engine/release.py),
-[validate.py](../engine/src/cs_image_system/engine/commands/validate.py) and
-[alias_pool.py](../base/src/cs_image_system/base/alias_pool.py), some of
+[validation_rules.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/validation_rules.py),
+[launch_params.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/launch_params.py),
+[lineage.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/lineage.py),
+[release.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/release.py),
+[validate.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/validate.py) and
+[alias_pool.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/alias_pool.py), some of
 which call back into this plugin:
 
 - the storage attach rule: a storage's allowed groups exist; an instance's
@@ -1115,7 +1129,7 @@ took or would take. Nothing plans at generation. The behaviour of the
 root itself (the variables, the state binding, the whitelists, the
 ephemeral sequence, the finalization hooks) is the base's and is pinned
 against this root's emission by the golden test,
-[tests/test_golden.py](../../tests/test_golden.py), and by the
+[tests/pipeline/test_golden.py](../../tests/pipeline/test_golden.py), and by the
 repository tests named under "When it fails"; the module arguments this
 package answers are pinned by
 [tests/test_instance_module_calls.py](tests/test_instance_module_calls.py)
@@ -1149,7 +1163,7 @@ meta-state write; a `--commit` run commits them.
 
 **In the state query.** `query_state()` on each storage builder reports
 every owned storage as `present` or not with the provider record;
-[state_query.py](../engine/src/cs_image_system/engine/state_query.py) turns that
+[state_query.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/state_query.py) turns that
 into drift lines in `generated/state-report.json`: `missing [HARD]` for a
 recorded non-destroyed storage that is absent, `stale` for a destroyed
 record that still exists, for a provider state other than
@@ -1164,7 +1178,7 @@ state, generation and aliases are read by the runtime plugin.
 
 The failures this plugin produces or takes part in, with what the operator
 sees, what it means, where to look and what to do. The failures that have
-happened live are recorded, dated, in [INCIDENTS.md](../../docs/INCIDENTS.md); a row below
+happened live are recorded, dated, in [INCIDENTS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md); a row below
 links its entry where one exists. The rest are what the code raises, from
 the tests named and the sources on this package.
 
@@ -1172,27 +1186,27 @@ the tests named and the sources on this package.
 
 | Symptom | Meaning | What to do |
 |---|---|---|
-| `missing [HARD]` for a storage recorded `None -> active` after a run whose apply flag was off ([the entry](../../docs/INCIDENTS.md#a-recorder-claimed-a-reality-no-apply-produced)) | A recorder claimed a reality no apply produced. Every reality-claiming recorder (storage transitions, the `launched` marker, pin binds, the forgets) runs only when the lifecycle's apply flag was on, so a dry or apply-less run leaves `storage-state.yaml`, `launch-params.yaml` `launched` and `pins.yaml` exactly as they were. | Expect no record to move without an apply; a moved one means something applied. |
-| The S3 state query reports the system's own bucket as HARD-missing ([the entry](../../docs/INCIDENTS.md#the-s3-state-query-reported-the-systems-own-bucket-as-missing)) | The module sets no `Name` tag, so a lookup by tag finds nothing. `_lookup` treats a reachable bucket as present; only `NoSuchBucket`/`404` is absent and any other error is re-raised into an `unavailable:` line. | Read the `unavailable:` line's cause (permissions, session, network). |
+| `missing [HARD]` for a storage recorded `None -> active` after a run whose apply flag was off ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-recorder-claimed-a-reality-no-apply-produced)) | A recorder claimed a reality no apply produced. Every reality-claiming recorder (storage transitions, the `launched` marker, pin binds, the forgets) runs only when the lifecycle's apply flag was on, so a dry or apply-less run leaves `storage-state.yaml`, `launch-params.yaml` `launched` and `pins.yaml` exactly as they were. | Expect no record to move without an apply; a moved one means something applied. |
+| The S3 state query reports the system's own bucket as HARD-missing ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-s3-state-query-reported-the-systems-own-bucket-as-missing)) | The module sets no `Name` tag, so a lookup by tag finds nothing. `_lookup` treats a reachable bucket as present; only `NoSuchBucket`/`404` is absent and any other error is re-raised into an `unavailable:` line. | Read the `unavailable:` line's cause (permissions, session, network). |
 | A runner script generated under an apply flag keeps applying after the flag is turned off (the same entry) | `apply_*` flags gate generation and execution: every apply is preceded by `cs-image-system apply-check`, which re-reads `cfg/_config.yml` and the overlays at execution and exits 3 with `apply_instances is false NOW in <path>/cfg/_config.yml ... not applying.` | Turn the flag on, or expect the refusal. |
-| The SSM agent is OOM-killed minutes after boot ([the entry](../../docs/INCIDENTS.md#a-1-gb-bake-host-starved-the-package-manager-and-the-ssm-agent)) | A 1 GB `t2.micro` cannot keep the package manager and the SSM agent alive at once. | `machine_type` on the instance overrides the runtime default; size the machine for its image. |
-| `sft ssh` hangs or is refused while every step reports success ([the entry](../../docs/INCIDENTS.md#sft-ssh-hung-on-an-instance-every-step-had-reported-as-launched)) | In a VPC with no internet gateway the module's default public IP poisons sftd's advertised address, so the module call sets `associate_public_ip_address = false` and the launch script pins `AccessAddress` to the private IP; and an instance wearing only the VPC default security group blocks the Okta gateway's inbound SSH relay, so the root creates `csis-instances` with SSH ingress from `ssh_ingress_security_group_ids` (never a CIDR of the shared networks) and `create_before_destroy` (a delete-first replacement hits `DependencyViolation` because instances wear the group), and every instance also wears `addl_security_groups` (the relay requires the OKTA-GATEWAY group on the target). | Check both lists on the runtime. |
-| user-data dies at `mkfs` and the mount is missing ([the entry](../../docs/INCIDENTS.md#the-ebs-device-never-appeared-as-xvdf-on-a-nitro-instance)) | On Nitro instances (`t3` and later) the EBS volume never appears as `/dev/xvdf` and RHEL-family AMIs create no legacy symlink. The launch script waits for either the declared device or the `/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_<volume id>` name. | The instance's cloud-init/user-data log, and `verify instance` (the completion marker `/var/lib/csis/launch-applied` is written only when every line above it succeeded). |
-| `gate-plan` accepts a planfile left by a failed plan ([the entry](../../docs/INCIDENTS.md#a-stale-plan-file-passed-the-gate)) | Every sequence begins with `rm -f tfplan` and the gate refuses with `STALE PLANFILE: tfplan is older than <file>` (exit 3) or `tfplan does not exist`. | Re-run the lifecycle; never hand the gate an old file. |
-| A plan that fails on the VPC lookup with a credentials or region error while the module calls are fine ([the entry](../../docs/INCIDENTS.md#the-aws-vpc-and-security-group-lookups-bound-the-default-provider)) | The root-level `aws_vpc` and `aws_security_group` blocks must bind the aliased provider (`provider = aws.<alias>`), not the DEFAULT one, which has no configuration and plans only from a shell with ambient AWS credentials. | Regenerate; a hand-edited root that dropped the `provider` line shows this. |
-| Undeclaring the last instance on a runtime plans no destroy, or a dry run erases its launch record ([the entry](../../docs/INCIDENTS.md#decommissioning-the-last-gce-instance-planned-no-destroy-and-a-dry-run-erased-its-record)) | `_root_has_work()` emits an instance-less root whenever a recorded instance is undeclared, the decommission whitelist is scoped to the root of the runtime the pinned build was baked on, and the forget is an after-apply hook ([test_decommission.py](../../tests/test_decommission.py)). | A decommission can be dry-run as often as needed; run it with the root allowed to apply. |
-| meta-state claims a build the instance never ran ([the entry](../../docs/INCIDENTS.md#a-pin-was-re-bound-to-a-new-series-head-without-replacing-the-instance)) | A pin may move only with a replacement. The post-finalize hook binds from what actually booted when the parent was deferred, and the state query reports `booted image <x> != pinned build <y>` as `changed`. | `upgrade instance` onto the intended build. |
-| A torn-down ephemeral keeps its launch record ([the entry](../../docs/INCIDENTS.md#a-verify-assert-as-the-runners-last-step-failed-the-run-after-the-teardown)) | A `verify assert` as the runner's last step fails the script before the after-apply hook runs; under `on_failure: teardown` the verdict fails the run from `forget_ephemerals`, after the record is forgotten ([test_ephemeral.py](../../tests/test_ephemeral.py)). | `forget instance <name>` for a record left by an older tree. |
-| A run scoped to AWS fails on the GCE instance root's plan ([the entry](../../docs/INCIDENTS.md#a-run-scoped-to-aws-failed-on-the-gce-instance-roots-plan)) | Under `--only-runtime` (explicit or implied by `--apply-runtime`) another runtime's instance and storage roots emit nothing, and the out-of-scope instance builder's finalize hooks do nothing either. | Scope the run. |
-| `No resolved provider-specific images for instances; modules will use their name-pattern fallback` on a scoped run ([the entry](../../docs/INCIDENTS.md#every-scoped-run-warned-about-images-it-was-never-going-to-launch)) | Both finalize hooks return early for a root outside the runtime scope, so the line is never logged for a root the scope left empty ([test_gcp_runtime.py](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/tests/pipeline/test_gcp_runtime.py), `test_an_out_of_scope_instance_root_writes_no_tfvars`). On an in-scope root it is expected when nothing baked this run. | Nothing. |
-| Two S3 storages on one builder report the same bucket ([the entry](../../docs/INCIDENTS.md#two-s3-storages-on-one-builder-reported-the-same-bucket)) | The state query asks for the storage's own bucket (its `bucket_name`, else the builder's, else its name), never the builder's alone ([test_storage_state_machine.py](../../tests/test_storage_state_machine.py), `test_the_s3_lookup_asks_for_the_storages_own_bucket`). | Name each storage's bucket. |
-| `forces replacement, 1 to add, 1 to destroy` on a data volume after a subnet change ([the entry](../../docs/INCIDENTS.md#a-zone-change-planned-to-destroy-a-data-volume)) | A zone must be declared, never inferred from the subnet: a subnet, a storage and an instance may declare `availability_zone`, `validate` refuses an incompatible set naming each claimant, and the EBS builder passes the declared zone to the module ([test_availability_zones.py](../../tests/test_availability_zones.py)). The gate still refuses the destroy as unwhitelisted. | Declare the zones; move data by archive and restore. |
-| `mount.efs` cannot resolve the filesystem's DNS name; `verify instance` fails on the mount ([the entry](../../docs/INCIDENTS.md#no-instance-could-mount-an-efs-storage)) | An EFS filesystem needs mount targets. The module creates one per zone and a security group for them, and the builder passes the runtime's private subnets (one per zone) and `addl_security_groups` as the clients; with no `networking`, no private subnets or no `addl_security_groups` on the runtime, the call carries none of the three and the filesystem is unmountable ([test_storage_module_calls.py](tests/test_storage_module_calls.py)). | Check the emitted `<B>-storage-generation-storage-<label>.tf` for `mount_target_subnet_ids`. |
-| An instance destroyed through the gate keeps its pin and launch parameters, and `require_released_builds` then refuses every run ([the entry](../../docs/INCIDENTS.md#a-pin-outlived-its-instance)) | The mechanism is proven in the fixture; the live failure stands unexplained. | `cs-image-system forget instance <name>` drops the records without editing meta-state by hand. |
-| The first replacement of a durable instance: the gate refuses `module.instance_<label>.aws_volume_attachment.this["<storage>"]`, the strict query refuses the run that finishes the upgrade, the replaced machine's OPA registration claims the new alias, the alias pass writes nothing ([the entry](../../docs/INCIDENTS.md#the-first-live-replacement-four-traps-in-one-afternoon)) | An attachment binds the volume to the instance id, so a `-replace` replaces it too and `_replacement_attachments()` whitelists it; a pending replacement is a `note`, not drift; `mark_launched` retires the old registration; the alias pass waits for the new machine ([test_capabilities.py](../../tests/test_capabilities.py), [test_provider_aliases.py](../../tests/test_provider_aliases.py)). | The procedure is OPERATIONS "A model image, end to end". |
-| `require_released_builds` has to be switched off by hand between `upgrade instance` and the release ([the entry](../../docs/INCIDENTS.md#the-release-flag-had-to-be-switched-off-by-hand-mid-release)) | A durable instance whose volume allows one attachment can only prove a build on itself, so the release grace admits the series head while its own proof is under way; the refusal reads `instance '<name>' is pinned to build <id> of '<image>', which is not a released build (config.require_released_builds; no grace: <what is missing>)`. | Read what the grace needs; leave the flag on. |
-| `instances.auto.tfvars` lingers untracked under a release or retention generation directory ([the entry](../../docs/INCIDENTS.md#the-release-and-retention-runs-left-a-stray-tfvars-file)) | `pre_finalize_phase` acts for the `instance-image` lifecycle alone, and for a root inside the runtime scope ([test_instance_roots.py](../../tests/test_instance_roots.py)). | Delete a file left by an older tree. |
-| The S3 prerequisite bake fails on a RHEL-family image ([the entry](../../docs/INCIDENTS.md#the-s3-prerequisite-needed-unzip-on-a-rhel-image)) | `unzip` is not installed there (`curl` is); the prerequisite installs `unzip` before fetching the AWS CLI zip. | Nothing. |
+| The SSM agent is OOM-killed minutes after boot ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-1-gb-bake-host-starved-the-package-manager-and-the-ssm-agent)) | A 1 GB `t2.micro` cannot keep the package manager and the SSM agent alive at once. | `machine_type` on the instance overrides the runtime default; size the machine for its image. |
+| `sft ssh` hangs or is refused while every step reports success ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#sft-ssh-hung-on-an-instance-every-step-had-reported-as-launched)) | In a VPC with no internet gateway the module's default public IP poisons sftd's advertised address, so the module call sets `associate_public_ip_address = false` and the launch script pins `AccessAddress` to the private IP; and an instance wearing only the VPC default security group blocks the Okta gateway's inbound SSH relay, so the root creates `csis-instances` with SSH ingress from `ssh_ingress_security_group_ids` (never a CIDR of the shared networks) and `create_before_destroy` (a delete-first replacement hits `DependencyViolation` because instances wear the group), and every instance also wears `addl_security_groups` (the relay requires the OKTA-GATEWAY group on the target). | Check both lists on the runtime. |
+| user-data dies at `mkfs` and the mount is missing ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-ebs-device-never-appeared-as-xvdf-on-a-nitro-instance)) | On Nitro instances (`t3` and later) the EBS volume never appears as `/dev/xvdf` and RHEL-family AMIs create no legacy symlink. The launch script waits for either the declared device or the `/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_<volume id>` name. | The instance's cloud-init/user-data log, and `verify instance` (the completion marker `/var/lib/csis/launch-applied` is written only when every line above it succeeded). |
+| `gate-plan` accepts a planfile left by a failed plan ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-stale-plan-file-passed-the-gate)) | Every sequence begins with `rm -f tfplan` and the gate refuses with `STALE PLANFILE: tfplan is older than <file>` (exit 3) or `tfplan does not exist`. | Re-run the lifecycle; never hand the gate an old file. |
+| A plan that fails on the VPC lookup with a credentials or region error while the module calls are fine ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-aws-vpc-and-security-group-lookups-bound-the-default-provider)) | The root-level `aws_vpc` and `aws_security_group` blocks must bind the aliased provider (`provider = aws.<alias>`), not the DEFAULT one, which has no configuration and plans only from a shell with ambient AWS credentials. | Regenerate; a hand-edited root that dropped the `provider` line shows this. |
+| Undeclaring the last instance on a runtime plans no destroy, or a dry run erases its launch record ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#decommissioning-the-last-gce-instance-planned-no-destroy-and-a-dry-run-erased-its-record)) | `_root_has_work()` emits an instance-less root whenever a recorded instance is undeclared, the decommission whitelist is scoped to the root of the runtime the pinned build was baked on, and the forget is an after-apply hook ([test_decommission.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_decommission.py)). | A decommission can be dry-run as often as needed; run it with the root allowed to apply. |
+| meta-state claims a build the instance never ran ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-pin-was-re-bound-to-a-new-series-head-without-replacing-the-instance)) | A pin may move only with a replacement. The post-finalize hook binds from what actually booted when the parent was deferred, and the state query reports `booted image <x> != pinned build <y>` as `changed`. | `upgrade instance` onto the intended build. |
+| A torn-down ephemeral keeps its launch record ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-verify-assert-as-the-runners-last-step-failed-the-run-after-the-teardown)) | A `verify assert` as the runner's last step fails the script before the after-apply hook runs; under `on_failure: teardown` the verdict fails the run from `forget_ephemerals`, after the record is forgotten ([test_ephemeral.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_ephemeral.py)). | `forget instance <name>` for a record left by an older tree. |
+| A run scoped to AWS fails on the GCE instance root's plan ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-run-scoped-to-aws-failed-on-the-gce-instance-roots-plan)) | Under `--only-runtime` (explicit or implied by `--apply-runtime`) another runtime's instance and storage roots emit nothing, and the out-of-scope instance builder's finalize hooks do nothing either. | Scope the run. |
+| `No resolved provider-specific images for instances; modules will use their name-pattern fallback` on a scoped run ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#every-scoped-run-warned-about-images-it-was-never-going-to-launch)) | Both finalize hooks return early for a root outside the runtime scope, so the line is never logged for a root the scope left empty ([test_gcp_runtime.py](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/tests/pipeline/test_gcp_runtime.py), `test_an_out_of_scope_instance_root_writes_no_tfvars`). On an in-scope root it is expected when nothing baked this run. | Nothing. |
+| Two S3 storages on one builder report the same bucket ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#two-s3-storages-on-one-builder-reported-the-same-bucket)) | The state query asks for the storage's own bucket (its `bucket_name`, else the builder's, else its name), never the builder's alone ([test_storage_state_machine_aws.py](../../tests/pipeline/test_storage_state_machine_aws.py), `test_the_s3_lookup_asks_for_the_storages_own_bucket`). | Name each storage's bucket. |
+| `forces replacement, 1 to add, 1 to destroy` on a data volume after a subnet change ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-zone-change-planned-to-destroy-a-data-volume)) | A zone must be declared, never inferred from the subnet: a subnet, a storage and an instance may declare `availability_zone`, `validate` refuses an incompatible set naming each claimant, and the EBS builder passes the declared zone to the module ([test_availability_zones_aws.py](../../tests/pipeline/test_availability_zones_aws.py)). The gate still refuses the destroy as unwhitelisted. | Declare the zones; move data by archive and restore. |
+| `mount.efs` cannot resolve the filesystem's DNS name; `verify instance` fails on the mount ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#no-instance-could-mount-an-efs-storage)) | An EFS filesystem needs mount targets. The module creates one per zone and a security group for them, and the builder passes the runtime's private subnets (one per zone) and `addl_security_groups` as the clients; with no `networking`, no private subnets or no `addl_security_groups` on the runtime, the call carries none of the three and the filesystem is unmountable ([test_storage_module_calls.py](tests/test_storage_module_calls.py)). | Check the emitted `<B>-storage-generation-storage-<label>.tf` for `mount_target_subnet_ids`. |
+| An instance destroyed through the gate keeps its pin and launch parameters, and `require_released_builds` then refuses every run ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#a-pin-outlived-its-instance)) | The mechanism is proven in the fixture; the live failure stands unexplained. | `cs-image-system forget instance <name>` drops the records without editing meta-state by hand. |
+| The first replacement of a durable instance: the gate refuses `module.instance_<label>.aws_volume_attachment.this["<storage>"]`, the strict query refuses the run that finishes the upgrade, the replaced machine's OPA registration claims the new alias, the alias pass writes nothing ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-first-live-replacement-four-traps-in-one-afternoon)) | An attachment binds the volume to the instance id, so a `-replace` replaces it too and `_replacement_attachments()` whitelists it; a pending replacement is a `note`, not drift; `mark_launched` retires the old registration; the alias pass waits for the new machine ([test_capabilities.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_capabilities.py), [test_provider_aliases.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_provider_aliases.py)). | The procedure is OPERATIONS "A model image, end to end". |
+| `require_released_builds` has to be switched off by hand between `upgrade instance` and the release ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-release-flag-had-to-be-switched-off-by-hand-mid-release)) | A durable instance whose volume allows one attachment can only prove a build on itself, so the release grace admits the series head while its own proof is under way; the refusal reads `instance '<name>' is pinned to build <id> of '<image>', which is not a released build (config.require_released_builds; no grace: <what is missing>)`. | Read what the grace needs; leave the flag on. |
+| `instances.auto.tfvars` lingers untracked under a release or retention generation directory ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-release-and-retention-runs-left-a-stray-tfvars-file)) | `pre_finalize_phase` acts for the `instance-image` lifecycle alone, and for a root inside the runtime scope ([test_instance_roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/tests/test_instance_roots.py)). | Delete a file left by an older tree. |
+| The S3 prerequisite bake fails on a RHEL-family image ([the entry](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/INCIDENTS.md#the-s3-prerequisite-needed-unzip-on-a-rhel-image)) | `unzip` is not installed there (`curl` is); the prerequisite installs `unzip` before fetching the AWS CLI zip. | Nothing. |
 
 ### Failures the code raises
 
@@ -1337,14 +1351,14 @@ Each with the message or symptom, what it means, where to look, what to do.
 
 ## Related
 
-- [cs-image-system-tofu-roots](../tofu-roots/README.md#the-terraform-roots):
+- [cs-image-system-tofu-roots](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/README.md#the-terraform-roots):
   the provider-neutral terraform roots this package subclasses
-  ([tofu_instance_builder.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_instance_builder.py),
-  [tofu_storage_builder.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_storage_builder.py),
-  [tofu_models.py](../tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
+  ([tofu_instance_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_instance_builder.py),
+  [tofu_storage_builder.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_storage_builder.py),
+  [tofu_models.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/tofu_models.py)),
   what the bases own, the full hook table and the version checker.
 - [cs-image-system-gcloud-tofu-plugin](https://github.com/infrastructurebuilder/cs-image-system-google-cloud/blob/develop/packages/gcloud-tofu-plugin/README.md) and
-  [cs-image-system-docker-plugin](../docker-plugin/README.md): the
+  [cs-image-system-docker-plugin](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/docker-plugin/README.md): the
   GCE and container roots, sibling subclasses of the same bases; neither
   depends on this package. The GCE root is the Google Cloud family's, in
   its own repository.
@@ -1353,27 +1367,29 @@ Each with the message or symptom, what it means, where to look, what to do.
 - [cs-image-system-aws-runtime-plugin](../aws-runtime-plugin/README.md): the
   runtime whose region, credentials, networking and session mechanism these
   roots read, and whose hooks verify instances and read their booted image.
-- [hashicorp-utils collector.py](../hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py):
+- [hashicorp-utils collector.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/hashicorp-utils/src/cs_image_system/hashicorp_utils/collector.py):
   the run-scoped `TerraformCollector` that renders the terraform, provider,
   variable, backend and remote-state blocks.
-- [tofu-roots roots.py](../tofu-roots/src/cs_image_system/tofu_roots/roots.py):
+- [tofu-roots roots.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/tofu-roots/src/cs_image_system/tofu_roots/roots.py):
   `TerraformRootMixin`, the init arguments and the gated apply sequence.
-- [base launch_params.py](../base/src/cs_image_system/base/launch_params.py),
-  [base storage_state.py](../engine/src/cs_image_system/engine/storage_state.py),
-  [base lineage.py](../base/src/cs_image_system/base/lineage.py),
-  [base alias_pool.py](../base/src/cs_image_system/base/alias_pool.py),
-  [base generations.py](../base/src/cs_image_system/base/generations.py),
-  [base release.py](../engine/src/cs_image_system/engine/release.py): launch
+- [base launch_params.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/launch_params.py),
+  [base storage_state.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/storage_state.py),
+  [base lineage.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/lineage.py),
+  [base alias_pool.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/alias_pool.py),
+  [base generations.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/generations.py),
+  [base release.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/release.py): launch
   parameters, the storage state machine, pins and image policies, the alias
   pool, instance generations, the release grace.
-- [base commands/gate.py](../engine/src/cs_image_system/engine/commands/gate.py),
-  [base commands/unmount.py](../engine/src/cs_image_system/engine/commands/unmount.py),
-  [base commands/verify_instance.py](../base/src/cs_image_system/base/commands/verify_instance.py):
+- [base commands/gate.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/gate.py),
+  [base commands/unmount.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/engine/src/cs_image_system/engine/commands/unmount.py),
+  [base commands/verify_instance.py](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/base/src/cs_image_system/base/commands/verify_instance.py):
   the gate, the unmount receipt, the verification.
 - [tests/test_instance_module_calls.py](tests/test_instance_module_calls.py)
   and [tests/test_storage_module_calls.py](tests/test_storage_module_calls.py):
   the unit tests that pin the module arguments described here.
-- [docs/DESIGN.md](../../docs/DESIGN.md), [docs/OPERATIONS.md](../../docs/OPERATIONS.md)
-  and [docs/CONFIGURATION.md](../../docs/CONFIGURATION.md): the system
-  design, the operator's view of the lifecycles, and the configuration
-  manual.
+- [docs/DESIGN.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/DESIGN.md), [docs/OPERATIONS.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md)
+  and [docs/CONFIGURATION.md](https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/CONFIGURATION.md):
+  the system design, the operator's view of the lifecycles, and the
+  configuration manual (cs-image-system's); this repository's
+  [docs/CONFIGURATION.md](../../docs/CONFIGURATION.md) holds the fields of
+  `tofu` and the `tf-aws-*` storage builders.
