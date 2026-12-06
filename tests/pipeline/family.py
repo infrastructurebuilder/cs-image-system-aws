@@ -56,6 +56,8 @@ __all__ = [
     "cli_context",
     "command_lines",
     "copy_config",
+    "copy_example",
+    "declared_runtimes",
     "drive_lifecycles",
     "load_context",
     "module_path",
@@ -67,6 +69,7 @@ __all__ = [
     "private_plugin_cache",
     "record_network_facts",
     "stub_environment",
+    "stub_networks_from",
     "tool",
     "tree",
 ]
@@ -174,3 +177,35 @@ def private_plugin_cache(tmp_path: Path, roots: list[Path]) -> Path:
         if have.is_dir() and not (private / src).exists():
             shutil.copytree(have, private / src)
     return private
+
+
+def copy_example(tmp_path: Path, name: str) -> Path:
+    """A private copy of the rendered starter ``name`` as a team holds it:
+    no generated output, no VCS litter (cs-image-system-3's
+    ``tests/test_docs_examples.py``, specification 007, T040)."""
+    from starter_support import RENDERED
+    dst = tmp_path / name
+    shutil.copytree(RENDERED() / name, dst, ignore=shutil.ignore_patterns("generated", ".git", ".DS_Store"))
+    return dst
+
+
+def declared_runtimes(root: Path) -> list[dict]:
+    """Every runtime the tree under ``root`` declares in its ``cfg/``, as
+    written (cs-image-system-3's ``tests/test_docs_examples.py``'s ``_runtimes``)."""
+    import yaml
+    out: list[dict] = []
+    for p in sorted((root / "cfg").glob("*.y*ml")):
+        doc = yaml.safe_load(p.read_text()) or {}
+        out.extend(doc.get("runtime_builders") or [])
+    return out
+
+
+def stub_networks_from(monkeypatch, root: Path) -> None:
+    """A starter names its own placeholder networks: the family's stub
+    answers discovery from the tree under test, and the load adopts the
+    network facts record a real run would have written (cs-image-system-3's
+    ``tests/test_docs_examples.py``)."""
+    runtimes = declared_runtimes(root)
+    if any(r.get("type") == "aws" for r in runtimes):
+        aws_testing.stub_declared_networks(monkeypatch, runtimes)
+    record_network_facts(root)

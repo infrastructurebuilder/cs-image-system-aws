@@ -21,14 +21,19 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
-import yaml
-from family import FixtureRun, copy_config, drive_lifecycles, load_context, record_network_facts, stub_environment
-from starter_support import RENDERED
+from family import (
+    FixtureRun,
+    copy_config,
+    copy_example,
+    drive_lifecycles,
+    load_context,
+    stub_environment,
+    stub_networks_from,
+)
 
 # --------------------------------------------- the AWS runtime's fleet wait
 
@@ -156,29 +161,6 @@ STARTER_BASE_PACKAGES = {
 #: the AWS starters whose words this repository's installed plugins all register: standard-aws also
 #: declares the Okta identity plugin's words (cs-image-system-okta), which no environment here installs
 STARTERS_RENDERED_HERE = ["standard-aws-posix"]
-
-
-def copy_example(tmp_path: Path, name: str) -> Path:
-    """A private copy of a rendered starter as a team holds it: no
-    generated output, no VCS litter (cs-image-system-3's
-    ``tests/test_docs_examples.py``)."""
-    dst = tmp_path / name
-    shutil.copytree(RENDERED() / name, dst, ignore=shutil.ignore_patterns("generated", ".git", ".DS_Store"))
-    return dst
-
-
-def stub_networks_from(monkeypatch, root: Path) -> None:
-    """A starter names its own placeholder networks: the family's stub
-    answers discovery from the tree under test, and the load adopts the
-    network facts record a real run would have written
-    (cs-image-system-3's ``tests/test_docs_examples.py``)."""
-    from cs_image_system.aws_runtime import testing as aws_testing
-    runtimes: list[dict] = []
-    for p in sorted((root / "cfg").glob("*.y*ml")):
-        runtimes.extend((yaml.safe_load(p.read_text()) or {}).get("runtime_builders") or [])
-    if any(r.get("type") == "aws" for r in runtimes):
-        aws_testing.stub_declared_networks(monkeypatch, runtimes)
-    record_network_facts(root)
 
 
 @pytest.mark.parametrize("starter", STARTERS_RENDERED_HERE)
