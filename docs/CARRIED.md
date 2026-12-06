@@ -81,6 +81,9 @@ One file is not named by the rule: the cases of `tests/test_bootstrap.py`
 are in `tests/pipeline/test_bootstrap_sections_aws.py`, because
 `tests/pipeline/test_bootstrap_aws.py` is already the whole of
 cs-image-system-3's own `tests/test_bootstrap_aws.py`, carried by T029.
+T029 carried two more files whole, under their own names, so no line
+here lists their cases: `tests/pipeline/test_instance_identity_address.py`
+and `tests/pipeline/test_s3_only_tree.py`.
 
 Helpers: `copy_example`, `declared_runtimes` and `stub_networks_from`
 (cs-image-system-3's `tests/test_docs_examples.py`) joined
@@ -191,6 +194,7 @@ its file.
 - `tests/test_credentials.py::test_unset_fields_are_omitted_rather_than_passed_as_none` -> `tests/pipeline/test_credentials_aws.py::test_unset_fields_are_omitted_rather_than_passed_as_none`: unset fields (`aws_access_key_id`) are left out of the mapping.
 - `tests/test_credentials.py::test_the_aws_client_config_passes_the_declared_values_through` -> `tests/pipeline/test_credentials_aws.py::test_the_aws_client_config_passes_the_declared_values_through`: the client configuration carries the profile and the runtime's region.
 - `tests/test_load_failures.py::test_lapsed_aws_keys_are_the_environments_failure_with_the_remedy_for_keys` -> `tests/pipeline/test_load_failures_aws.py::test_lapsed_aws_keys_are_the_environments_failure_with_the_remedy_for_keys`: a wrapped `RequestExpired` is exit 2, named, with no traceback.
+- `tests/test_load_failures.py::test_the_classifier_walks_the_cause_chain_and_names_nothing_it_does_not_know` -> `tests/pipeline/test_load_failures_aws.py::test_the_classifier_walks_the_cause_chain_and_names_nothing_it_does_not_know`: botocore's `ExpiredToken`, wrapped in a cause chain, is the environment's failure (exit 2) with its code named; `AccessDenied` is not taken for a lapse; an odd `TF_VAR_` message is not the credential message; a missing age identity is the environment's, with its remedy. Not among T040's cases: carried on 2026-12-06, after the review of cs-image-system-3's T053 found it removed there and carried nowhere.
 - `tests/test_run_scoping.py::test_sso_expiry_is_read_from_the_cache_without_touching_the_token` -> `tests/pipeline/test_run_scoping_aws.py::test_sso_expiry_is_read_from_the_cache_without_touching_the_token`: the SSO expiry is read without printing the token; a static or unknown profile has none, and a missing token names the login.
 - `tests/test_run_scoping.py::test_preflight_lines_flag_a_session_shorter_than_the_expected_run` -> `tests/pipeline/test_run_scoping_aws.py::test_preflight_lines_flag_a_session_shorter_than_the_expected_run`: one line per profile names every runtime and s3 backend on it, flags a session shorter than the window (the operator's counts) and an expired one, never the token.
 - `tests/test_run_scoping.py::test_an_expired_session_does_not_stop_the_load_and_the_loaded_tree_reports_it` -> `tests/pipeline/test_run_scoping_aws.py::test_an_expired_session_does_not_stop_the_load_and_the_loaded_tree_reports_it`: an expired session does not stop the load, the loaded tree reports it, and an overlay's window counts.
