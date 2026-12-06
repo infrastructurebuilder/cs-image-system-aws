@@ -20,16 +20,16 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
-from harness import module_path, modules_inside
-from tests.starter_support import RENDERED
-from tests.test_bootstrap import EXAMPLES, _assigned, _starter_copy
+from family import module_path, modules_inside
+from starter_support import EXAMPLES, RENDERED, _assigned, _starter_copy
 
 from cs_image_system.aws_runtime import bootstrap as aws
 from cs_image_system.engine import bootstrap as bs
 from cs_image_system.engine.bootstrap.facts import default_state_backend, is_placeholder, real, runtime_of_type
 from cs_image_system.engine.bootstrap.questions import Refused
 
-#: the starter whose tree names the AWS family (the shared helper's default is the docker starter, spec 007)
+#: the starter whose tree names the AWS family, named by every test here (cs-image-system-3's
+#: shared helper defaulted to its docker starter, specification 007)
 AWS_STARTER = "standard-aws-posix"
 ACCOUNT = "111122223333"
 
@@ -285,7 +285,7 @@ def test_the_module_says_what_the_guide_says():
 
 
 def test_the_root_with_both_sections_validates_with_tofu(tmp_path: Path):
-    from tests.harness import private_plugin_cache, tool
+    from family import private_plugin_cache, tool
     tool("tofu")
     root, out = _root(tmp_path, oidc=True, read=True, write=True, bucket=True, profile=False)
     modules_inside(root)

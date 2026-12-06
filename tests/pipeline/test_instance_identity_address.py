@@ -8,7 +8,7 @@ a recorded server registry keeps beside the provider id and the hostname
 from __future__ import annotations
 
 import pytest
-from harness import FixtureRun
+from family import FixtureRun
 
 
 @pytest.fixture

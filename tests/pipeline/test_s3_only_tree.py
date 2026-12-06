@@ -6,11 +6,11 @@
 the fixture's other backends gone and its roots moved to the default
 bucket, a dry `run --all` puts every root's state in a bucket, each
 backend file carrying the bucket, the key under the declared prefix, the
-region, the profile and the lockfile. Over a copy of the frozen fixture.
+region, the profile and the lockfile. Over a copy of the family's fixture.
 
-AWS-only (specification 007): a whole stubbed run over the shared fixture,
-which the plugin's own tests cannot drive, so it left
-``packages/aws-state-plugin/tests`` for this suite and goes to the AWS
+AWS-only (cs-image-system-3 specification 007): a whole stubbed run over
+the fixture, which the plugin's own tests cannot drive, so it left
+``packages/aws-state-plugin/tests`` for this suite and came to the AWS
 family's repository with the fixture's AWS part."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 import yaml
-from harness import FixtureRun, copy_config
+from family import FixtureRun, copy_config
 
 from cs_image_system.contract.names import super_safe_name
 
@@ -68,11 +68,13 @@ def test_a_dry_run_over_an_s3_only_tree_puts_every_root_in_a_bucket(tmp_path, mo
         summary = run.run("all")
         assert summary.ok, summary.error
         backend_files = sorted(run.generated.rglob("*.tfbackend.hcl"))
-        # every storage and instance root the fixture declares (its POSIX identity has no root)
+        # every storage and instance root the fixture declares (its POSIX identity has no root): the
+        # family's fixture declares four, the `tofu` instance root and the three AWS storage roots
+        # (cs-image-system-3's shared fixture counted six, docker's two roots among them)
         declared = {b["name"] for f, key in (("storage-builders.yml", "storage_builders"),
                                              ("instance-builders.yml", "instance_builders"))
                     for b in yaml.safe_load((root / "cfg" / f).read_text())[key]}
-        assert len(declared) >= 6 and {p.parent.parent.name for p in backend_files} == declared, \
+        assert len(declared) >= 4 and {p.parent.parent.name for p in backend_files} == declared, \
             [str(p.relative_to(run.generated)) for p in backend_files]
         buckets = {e["bucket"] for e in backends.values()}
         for backend_file in backend_files:
