@@ -4,7 +4,7 @@
 
 [project]
 name = "cs-image-system-aws-runtime-plugin"
-version = "0.1.18.dev1"
+version = "0.2.0"
 description = "The aws runtime type: Amazon EC2 as a place where images bake and instances run"
 readme = "README.md"
 authors = [{ name = "Mykel Alvis", email = "mykelalvis@infrastructurebuilder.org" }]
@@ -29,9 +29,9 @@ test = [
 ]
 
 [project.urls]
-Repository = "https://github.com/infrastructurebuilder/cs-image-system-3"
+Repository = "https://github.com/infrastructurebuilder/cs-image-system-aws"
 Documentation = "https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/docs/OPERATIONS.md"
-"Package README" = "https://github.com/infrastructurebuilder/cs-image-system-3/blob/develop/packages/aws-runtime-plugin/README.md"
+"Package README" = "https://github.com/infrastructurebuilder/cs-image-system-aws/blob/develop/packages/aws-runtime-plugin/README.md"
 
 [project.entry-points."cs_image_system.plugins.runtime"]
 aws_plugin = "cs_image_system.aws_runtime.main:initialize"

@@ -26,3 +26,5 @@ target/
 tfplan
 *.tfstate
 *.tfstate.backup
+# the agents' git worktrees (git worktree add .claude/worktrees/<name>): each its own checkout, never this one's
+.claude/worktrees/
