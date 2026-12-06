@@ -129,6 +129,75 @@ file before committing it.
 account, read-only, on the profile its runtimes name. It is never part of
 `test` or `full-test`; without a session its tests fail rather than skip.
 
+### The `live` job and its AWS identity
+
+CI runs the same live tests in its `live` job
+([.github/workflows/ci.yml](.github/workflows/ci.yml)), and only when the
+workflow is dispatched by hand with its `live` input set. No push and no
+pull request runs it.
+
+```sh
+gh workflow run CI --ref develop -f live=true
+gh run watch                        # choose the run just started
+```
+
+On your local machine the session is your own login. The job has none to
+open, so it needs an AWS identity of its own, in two parts:
+
+- **One repository secret, `AWS_ROLE_ARN`**: the ARN of a READ-ONLY role
+  in the fixture's account. It is the only secret the job reads (the
+  fixture's age identity is committed beside the fixture). When the
+  secret is missing or empty the job fails at its gate step with a line
+  that names it, and no later step runs.
+- **A role that trusts this repository.** The job takes the role through
+  GitHub's OIDC federation, with no stored key, so the role's trust
+  document must admit this repository's subject:
+  `repo:<owner>/<name>:*`, and, in an organisation that customises the
+  subject, the id-bearing form
+  `repo:<owner>@<owner id>/<name>@<repository id>:*` as well.
+  `gh api repos/<owner>/<name> --jq '"\(.owner.id) \(.id)"'` prints the
+  two ids. Both forms carry the repository's name, so a rename changes
+  both, and the repository's id changes when a repository is deleted and
+  made again. The trust has to follow either change; until it does, the
+  step "Federated AWS credentials" fails, because AWS refuses the role.
+
+The role reads and never writes. The tests run `validate --online`, which
+asks the account for the networks the fixture declares; the calls are
+named in the runtime plugin's README, under "IAM permissions for the
+caller"
+([packages/aws-runtime-plugin/README.md](packages/aws-runtime-plugin/README.md)).
+Nothing is created and nothing is billed. The workflow writes the
+federated keys under the profile the fixture's runtimes name (`noaa`),
+because a named profile must itself carry the credentials.
+
+**In the upstream repository** the role is `csis-github-readonly`: the
+read-only role of the reference configuration's CI
+([cs-image-system-testconfig](https://github.com/infrastructurebuilder/cs-image-system-testconfig)),
+which this repository shares. That repository's bootstrap root maintains
+the role, so the trust is declared there and never edited by hand. This
+repository's two subjects are the `read_extra_subjects` line of its
+[bootstrap.yaml](https://github.com/infrastructurebuilder/cs-image-system-testconfig/blob/develop/bootstrap.yaml).
+A change to the trust is a change to that line, then that repository's
+`just record` and an apply of its bootstrap root (the "Apply" section of
+its
+[generated/bootstrap/README.md](https://github.com/infrastructurebuilder/cs-image-system-testconfig/blob/develop/generated/bootstrap/README.md)).
+A trust changed in the console or with the AWS CLI alone is put back by
+that root's next apply. The secret is set once, from the role's ARN, in a
+checkout of this repository:
+
+```sh
+gh secret set AWS_ROLE_ARN \
+  --body "$(aws iam get-role --role-name csis-github-readonly --query Role.Arn --output text)"
+```
+
+**A fork** holds neither part: no secret, and no role that trusts it. Its
+ordinary CI needs neither and passes as it is; a `live` run dispatched in
+a fork fails at the gate, as it is meant to. The fixture declares the
+networks of one account, and the online check refuses a network the
+account does not hold, so a fork that wants a live proof of its own needs
+a read-only role in its own account and a fixture that declares that
+account's networks.
+
 ## Releasing
 
 ```sh
