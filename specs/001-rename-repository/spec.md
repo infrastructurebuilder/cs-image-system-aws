@@ -6,7 +6,8 @@
 
 **Created**: 2026-12-06
 
-**Status**: Drafted, 2026-12-06
+**Status**: Drafted, 2026-12-06; amended the same day (the `live` job's
+access to AWS: FR-008, SC-005)
 
 **Input**: User description: "rename repo to cs-image-system-aws-plugin" (the operator, 2026-12-06, for this repository).
 
@@ -19,6 +20,18 @@ releases the family, whose release must keep publishing.
 requirement of the system; it makes this repository named the way the
 system's other plugin repositories are, so a reader finds it where the
 name says it is.
+
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: The read-only AWS role this repository's `live` job takes admits
+  the repository by its name, so the rename cuts the job off from the
+  role with no check failing. Does this specification cover that? → A:
+  Yes (the operator, "add the trust to the aws rename spec"): the
+  role's trust follows the rename, the former name leaves it, and one
+  dispatched `live` run on the renamed repository proves it (FR-008,
+  SC-005). The change of access itself is the operator's.
 
 ## Why
 
@@ -34,11 +47,14 @@ A repository's name is written in more places than the repository: in
 this repository's own documents, manifests (each package's links) and
 release workflow; in the system's documents, mechanism and tests, which
 cs-image-system-3's specification 007 is still writing (its phase 3
-names this repository as the AWS family's home); and in the index's
+names this repository as the AWS family's home); in the index's
 record of who may publish the family's packages, which names this
-repository since the family's first release. A rename that leaves any of
-these behind leaves a wrong statement, a broken link, or a release that
-can no longer publish.
+repository since the family's first release; and in the trust of the
+read-only AWS role this repository's `live` job takes, which admits the
+repository by its name since 2026-12-06 (cs-image-system-3's
+specification 007, T087). A rename that leaves any of these behind
+leaves a wrong statement, a broken link, a release that can no longer
+publish, or a live check that can no longer sign in.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,7 +120,8 @@ does.
 
 **Independent Test**: the family's acceptance tests and the reference
 configuration's checks pass as before, with the same distribution,
-import and entry-point names.
+import and entry-point names; one dispatched `live` run on the renamed
+repository passes.
 
 **Acceptance Scenarios**:
 
@@ -112,6 +129,12 @@ import and entry-point names.
    distribution names, **Then** it installs, loads and behaves as before.
 2. **Given** this repository's CI, **When** it runs after the rename,
    **Then** it passes.
+3. **Given** the renamed repository and the role's trust changed to
+   follow it, **When** the `live` job is dispatched, **Then** it takes
+   its read-only AWS role and its tests pass, creating nothing.
+4. **Given** the role's trust after the change, **When** it is read,
+   **Then** it admits the renamed repository and no longer admits the
+   former name.
 
 ### Edge Cases
 
@@ -130,6 +153,24 @@ import and entry-point names.
   has not.
 - Another repository's CI or release reads the family from the index by
   its distribution names, not by the repository: it is unaffected.
+- The `live` job runs only when it is dispatched, so the rename breaks
+  its sign-in to AWS with no check failing: the role's trust admits a
+  repository by the subject of its token, and both forms of that
+  subject carry the repository's name. Until the trust follows
+  (FR-008) the job is refused the role at its "Federated AWS
+  credentials" step, and nothing else in the repository is affected.
+- GitHub's redirect does not carry the trust: a token is issued under
+  the repository's current name. The former name's two subjects are
+  removed, not kept beside the new ones, because a repository later
+  made under the former name would be admitted by them.
+- The role's trust is not this repository's to hold: it is declared in
+  the reference configuration, whose bootstrap root maintains the
+  role, so a trust changed by hand is put back by that root's next
+  apply. The declaration changes there, through that repository's own
+  branch and merge (FR-004), and the apply is the operator's.
+- The repository secret `AWS_ROLE_ARN` stays with the repository
+  through the rename (FR-001), and the role's ARN does not change: the
+  secret needs no change.
 
 ## Requirements *(mandatory)*
 
@@ -154,6 +195,17 @@ import and entry-point names.
   import packages, entry points and namespaces MUST NOT change.
 - **FR-007**: Each changed repository's acceptance tests MUST pass after
   its change.
+- **FR-008**: The repository's `live` job MUST sign in to AWS after the
+  rename. The read-only role's trust MUST admit the renamed repository,
+  in both forms of its subject (the plain form and the id-bearing
+  form), and MUST stop admitting the former name. The trust is declared
+  in the reference configuration and applied from its bootstrap root:
+  the declaration's change is that repository's (FR-004), and the apply
+  is the operator's. This specification MUST say exactly what each is
+  and that both are due right after the rename, before the `live` job
+  is next dispatched, and its own work MUST change no access. One
+  dispatched `live` run on the renamed repository MUST pass before this
+  specification is done; that run reads AWS and creates nothing.
 
 ### Key Entities
 
@@ -163,6 +215,10 @@ import and entry-point names.
   test's expectation, a release record.
 - **The publishing record**: the index's list of repositories and
   workflows allowed to publish the family's packages.
+- **The live check's access**: the trust of the read-only AWS role,
+  which admits this repository's `live` job by the two forms of its
+  subject, and the reference configuration's declaration of them; the
+  apply that changes the trust is the operator's.
 
 ## Success Criteria *(mandatory)*
 
@@ -178,6 +234,11 @@ import and entry-point names.
 - **SC-004**: The acceptance tests of every repository the rename
   changed pass, and the family's distribution and import names are the
   same before and after.
+- **SC-005**: One dispatched `live` run on the renamed repository
+  passes: it takes the read-only role under the new name and validates
+  the fixture against AWS, creating nothing; and the role's trust, read
+  back, names the renamed repository in both forms and the former name
+  in neither.
 
 ## Assumptions
 
@@ -192,6 +253,17 @@ import and entry-point names.
   repository, not anyone's folder.
 - GitHub's redirect from the old name holds while no new repository takes
   the old name.
+- The operator also applies the change to the read-only role's trust
+  (FR-008), an action on an AWS account this work does not act on.
+  That the trust names the repository by name in both forms of the
+  subject, and where the trust is declared, are taken from this
+  repository's README ("The `live` job and its AWS identity") and from
+  cs-image-system-3's specification 007's record of T087. That a rename
+  keeps the repository's numeric id, which the id-bearing form carries,
+  is GitHub's behaviour and is not taken on trust: the plan reads the
+  role's trust, the reference configuration's declaration and the
+  repository's id before it says what each change is, and the id is
+  read again after the rename.
 - The family's 0.2.0 already on the index names the old address in its
   metadata; the redirect serves it, and no published release is changed.
 - The repository's GitHub default branch (`develop`) and its other
