@@ -19,7 +19,7 @@ dependencies = [
     "botocore>=1.43",
     "python-hcl2>=8.1",
     "pydantic>=2.13",
-    "PyYAML>=6.0",                       # testing.py reads a fixture's runtimes
+    "PyYAML>=6.0.2",                     # testing.py reads a fixture's runtimes (6.0.2: the first with Python 3.13 wheels)
 ]
 
 # what this package's own tests need beyond its dependencies

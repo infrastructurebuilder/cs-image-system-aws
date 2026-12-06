@@ -510,7 +510,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.13" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.3" },
     { name = "python-hcl2", specifier = ">=8.1" },
-    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
 ]
 provides-extras = ["test"]
 
