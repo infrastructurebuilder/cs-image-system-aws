@@ -24,17 +24,28 @@ one, and its status line saying so); until then a merged one is
 **Converged** is ✅ when the last `/speckit-converge` run on the
 specification appended no task, and ❌ when it appended tasks or has
 never been run. **Last converge check** is the date of that run, or
-`never`.
+`never`. A ❌ whose appended tasks are all done still meets the
+definition of done; the mark says only what the last run found.
 
 | # | Spec | Converged | Serves | Ends in | State | Needs first | Branch | Tasks | Released in | Last converge check |
 | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| 1 | [001 The AWS family's repository is named cs-image-system-aws-plugin](001-rename-repository/spec.md) | ❌ | a plugin author; operators and an adopting team; the operator who releases | the repository answering at its new address, no statement left naming the old one, and its next release publishing with no token | drafted, 2026-12-06 ([spec](001-rename-repository/spec.md)) | cs-image-system-3's spec 007 phase 3 merged (it writes this repository's name there) | `feature/001-rename-repository` (not yet) | | | never |
 
-No specification has been written here yet. The repository adopted Spec
-Kit on 2026-12-05, when the family moved here; before that, the family's
-work was specified in cs-image-system-3 (its specification 007 and those
-before it).
+## The order, and what stands beside the specifications
 
-Working on a specification: `/speckit-specify`, `/speckit-clarify` to
-settle open points, `/speckit-plan`, `/speckit-tasks`,
-`/speckit-implement`, then `/speckit-converge`. One feature branch per
-specification, `feature/<name>` from `develop`.
+The rows are in the order the specifications were built, or are to be.
+The repository adopted Spec Kit on 2026-12-05, when the family moved
+here; before that, the family's work was specified in
+[cs-image-system-3](https://github.com/infrastructurebuilder/cs-image-system-3)
+(its specification 007, which brought the family here and released its
+0.2.0 from this repository, and those before it). The family is one of
+the system's plugins released from a repository of its own, beside the
+Google Cloud family and the Okta plugin, whose repositories are being
+renamed the same way.
+
+## Working on a specification
+
+`/speckit-specify`, then `/speckit-clarify` to settle open points,
+`/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, then
+`/speckit-converge`. One feature branch per specification,
+`feature/<name>` from `develop`.
