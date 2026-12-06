@@ -1,0 +1,98 @@
+groups:
+  basic:
+    admins:
+    - avery.alpha
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: true
+    managed: true
+    members: []
+  coops:
+    admins:
+    - avery.alpha
+    - casey.charlie
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: false
+    managed: true
+    members:
+    - avery.alpha
+    - casey.charlie
+  pxgroup:
+    admins:
+    - taylor_tango
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: false
+    managed: true
+    members:
+    - taylor_tango
+    - unity_uniform
+  secofs:
+    admins:
+    - avery.alpha
+    - lennox.lima
+    - oakley
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: false
+    managed: true
+    members:
+    - lennox.lima
+    - morganm
+    - noel
+  stofs:
+    admins:
+    - avery.alpha
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: false
+    managed: true
+    members:
+    - avery.alpha
+    - kendall.kilo
+  tcmet:
+    admins:
+    - avery.alpha
+    - lennox.lima
+    - sawyer
+    builder: posix-local
+    gid_policy: config-time
+    identity_type: posix
+    is_root: false
+    managed: true
+    members:
+    - parker
+    - quinn_quebec
+    - rileyr
+note: structural facts only; gids flow by terraform remote-state reference (N7)
+run: 2026_08_26t12_00_00
+user_builders:
+  posix-users: posix
+users:
+- avery.alpha
+- blake.bravo
+- casey.charlie
+- dakota.delta
+- emerson.echo
+- finley.foxtrot
+- greer.golf
+- harper.hotel
+- i.india
+- jordan.juliett
+- kendall.kilo
+- lennox.lima
+- morganm
+- noel
+- oakley
+- parker
+- quinn_quebec
+- rileyr
+- sawyer
+- taylor_tango
+- unity_uniform

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Mykel Alvis <mykelalvis@infrastructurebuilder.org>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+"""The legs of `just full-test` beyond `just test`, each said as it runs and
+judged as passed or FAILED; the exit status is 1 when any leg failed.
+
+The low end of the SDK ranges: a fresh environment holding the three
+packages (from this checkout, with their test extras) and everything else
+at the OLDEST release the declared ranges allow (`uv sync --resolution
+lowest-direct`), from the indexes the workspace names; then the packages'
+own tests and surface self-checks under the strict session. `just test` is
+the high end: the lock resolves the newest releases the ranges allow.
+
+The environment is synced from a private copy of the workspace's manifests
+and packages, never this checkout's lock or venv, so that the system's
+names come from TestPyPI by the workspace's own `[tool.uv.sources]` (the
+family's floors on the SDK, the kit's 0.2.7 and the Terraform line's 0.2.6,
+exist on TestPyPI alone) and every third-party name from PyPI, as `just
+init` takes them. The floors are the releases the system's test kit, which
+this leg installs, itself requires, so the leg tests the family at them and
+not above.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGES = ("aws-runtime-plugin", "aws-tofu-ebs-instance-plugin", "aws-state-plugin")
+#: what the copy leaves out: environments, caches and builds, never sources
+LITTER = shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "dist", "*.egg-info")
+
+
+def say(line: str) -> None:
+    print(f"full-test: {line}", flush=True)
+
+
+def run(cmd: list[str], **kw) -> int:
+    say("$ " + " ".join(cmd))
+    return subprocess.run(cmd, **kw).returncode
+
+
+def low_end() -> bool:
+    with tempfile.TemporaryDirectory(prefix="csis-aws-low-") as td:
+        work = Path(td) / "workspace"
+        work.mkdir()
+        shutil.copy2(ROOT / "pyproject.toml", work / "pyproject.toml")
+        for p in PACKAGES:
+            shutil.copytree(ROOT / "packages" / p, work / "packages" / p, ignore=LITTER)
+        env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
+        if run(["uv", "sync", "-q", "--project", str(work), "--python", "3.13", "--resolution", "lowest-direct",
+                "--all-packages", "--all-extras"], env=env):
+            return False
+        py = str(work / ".venv" / "bin" / "python")
+        run(["uv", "pip", "list", "--python", py], env=env)
+        tests = [str(work / "packages" / p / "tests") for p in PACKAGES]
+        return run([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c", str(work / "pyproject.toml"),
+                    "--rootdir", str(work), *tests], env=env, cwd=work) == 0
+
+
+LEGS = (("the low end of the SDK ranges: the packages' own tests and self-checks", low_end),)
+
+
+def main() -> int:
+    failed = []
+    for name, leg in LEGS:
+        say(f"{name} ...")
+        ok = leg()
+        say(f"{name}: {'passed' if ok else 'FAILED'}")
+        if not ok:
+            failed.append(name)
+    say("passed" if not failed else "FAILED: " + "; ".join(failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
