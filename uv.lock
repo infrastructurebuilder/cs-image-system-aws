@@ -504,9 +504,9 @@ test = [
 requires-dist = [
     { name = "boto3", specifier = ">=1.43" },
     { name = "botocore", specifier = ">=1.43" },
-    { name = "cs-image-system-base", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-base", specifier = ">=0.2.7,<0.3", index = "https://test.pypi.org/simple/" },
     { name = "cs-image-system-contract", specifier = ">=0.5,<0.6", index = "https://test.pypi.org/simple/" },
-    { name = "cs-image-system-hashicorp-utils", specifier = ">=0.2.5,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-hashicorp-utils", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
     { name = "pydantic", specifier = ">=2.13" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.3" },
     { name = "python-hcl2", specifier = ">=8.1" },
@@ -531,7 +531,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cs-image-system-base", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-base", specifier = ">=0.2.7,<0.3", index = "https://test.pypi.org/simple/" },
     { name = "cs-image-system-contract", specifier = ">=0.5,<0.6", index = "https://test.pypi.org/simple/" },
     { name = "pydantic", specifier = ">=2.13" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.3" },
@@ -561,10 +561,10 @@ test = [
 requires-dist = [
     { name = "cs-image-system-aws-runtime-plugin", editable = "packages/aws-runtime-plugin" },
     { name = "cs-image-system-aws-state-plugin", marker = "extra == 'test'", editable = "packages/aws-state-plugin" },
-    { name = "cs-image-system-base", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-base", specifier = ">=0.2.7,<0.3", index = "https://test.pypi.org/simple/" },
     { name = "cs-image-system-contract", specifier = ">=0.5,<0.6", index = "https://test.pypi.org/simple/" },
-    { name = "cs-image-system-hashicorp-utils", specifier = ">=0.2.5,<0.3", index = "https://test.pypi.org/simple/" },
-    { name = "cs-image-system-tofu-roots", specifier = ">=0.2.5,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-hashicorp-utils", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
+    { name = "cs-image-system-tofu-roots", specifier = ">=0.2.6,<0.3", index = "https://test.pypi.org/simple/" },
     { name = "pydantic", specifier = ">=2.13" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.3" },
 ]

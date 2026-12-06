@@ -16,8 +16,11 @@ the high end: the lock resolves the newest releases the ranges allow.
 The environment is synced from a private copy of the workspace's manifests
 and packages, never this checkout's lock or venv, so that the system's
 names come from TestPyPI by the workspace's own `[tool.uv.sources]` (the
-family's floors on the SDK, 0.2.6 and 0.2.5, exist on TestPyPI alone) and
-every third-party name from PyPI, as `just init` takes them.
+family's floors on the SDK, the kit's 0.2.7 and the Terraform line's 0.2.6,
+exist on TestPyPI alone) and every third-party name from PyPI, as `just
+init` takes them. The floors are the releases the system's test kit, which
+this leg installs, itself requires, so the leg tests the family at them and
+not above.
 """
 from __future__ import annotations
 
