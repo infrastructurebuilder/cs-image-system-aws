@@ -54,6 +54,7 @@ def test_backend_config_file_contents(col, s3_backend, monkeypatch):
     assert 'key = "statefiles/csia/open_tofu.tfstate"' in body
     assert 'region = "us-east-2"' in body
     assert "encrypt = true" in body and "use_lockfile = true" in body
+    assert 'profile = "noaa"' in body
 
 
 def test_the_emitted_key_is_normalised(col, monkeypatch):

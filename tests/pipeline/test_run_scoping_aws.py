@@ -125,8 +125,9 @@ def test_an_expired_session_does_not_stop_the_load_and_the_loaded_tree_reports_i
     over the LOADED configuration -- an expired one included -- and an
     overlay's `preflight.expected_run_minutes` counts because the overlay
     was loaded with the tree."""
-    from cs_image_system.engine.commands.preflight import session_readiness
     from family import load_context, stub_environment
+
+    from cs_image_system.engine.commands.preflight import session_readiness
     stub_environment(monkeypatch)
     root = copy_config(tmp_path)
     now = datetime.now(timezone.utc)

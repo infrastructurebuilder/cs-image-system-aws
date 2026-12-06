@@ -16,7 +16,6 @@ from __future__ import annotations
 
 from family import copy_config
 
-
 # ------------------------------------------------------------ defaults
 
 # AWS-only (specification 007): the S3 storage builder's own default bucket; T040 carries it.

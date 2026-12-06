@@ -66,6 +66,7 @@ def _reads_and_judges(plugins, tmp_path: Path, name: str, canned: tuple[str, str
     assert check_single_version(ExecutableModel(name=name, type_=type_, binary=binary, version=requirement), plugins, checked=checked) == []
     assert checked == [f"{name} {version} ok ({requirement})"]
     (error,) = check_single_version(ExecutableModel(name=name, type_=type_, binary=binary, version=f">{version}"), plugins)
+    assert f"{name} {version}" in str(error) and f">{version}" in str(error)
 
 
 # AWS-only (specification 007): the AWS family's own checker reads `aws-cli`'s version; T040 carries it.

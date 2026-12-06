@@ -119,3 +119,4 @@ def test_the_new_prefixes_resolve(where: tuple[str, str, str], written: str, tmp
     stub_environment(monkeypatch)
     root = copy_config(tmp_path)
     _write(root, where, written)
+    assert load_context(root) is not None

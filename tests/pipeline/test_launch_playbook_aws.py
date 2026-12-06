@@ -21,6 +21,7 @@ import yaml
 from family import FixtureRun
 
 from cs_image_system.base import launch_params
+from cs_image_system.contract.launch_vocabulary import ENROLLMENT_TOKEN_VARIABLE
 from cs_image_system.engine import ansible_launch
 
 
@@ -84,7 +85,8 @@ def test_the_fixture_tree_lists_its_storage_variables_in_declaration_order(tmp_p
     run = FixtureRun(tmp_path, monkeypatch)
     try:
         names = launch_params.launch_variables(run.ctx)
-        assert names[0] == "group_gid" and names[-1] == launch_params.ENROLLMENT_TOKEN_VARIABLE
+        # the token variable is read from the contract, as the type check here requires (the same value)
+        assert names[0] == "group_gid" and names[-1] == ENROLLMENT_TOKEN_VARIABLE
         # the kinds that read values at launch, as the tree declares them
         declared = [v for b in run.ctx.storage_builders.values() for v in b.launch_variables()]
         assert declared and list(names[1:-1]) == declared
