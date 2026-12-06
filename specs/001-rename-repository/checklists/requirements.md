@@ -32,4 +32,5 @@
 ## Notes
 
 - The repository's name, the index's publishing record and GitHub's redirect are named because they are what the rename is; no tool, language or API is specified.
+- The read-only AWS role's trust is named for the same reason (FR-008, added 2026-12-06): it admits the repository by its name, so it is part of what the rename is. Every item was read again against the amended specification; none changed state.
 - The local folder rename and the GitHub default branch are left out of scope by assumption (Assumptions); `/speckit-clarify` can widen either.

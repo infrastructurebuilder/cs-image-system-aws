@@ -29,7 +29,7 @@ definition of done; the mark says only what the last run found.
 
 | # | Spec | Converged | Serves | Ends in | State | Needs first | Branch | Tasks | Released in | Last converge check |
 | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
-| 1 | [001 The AWS family's repository is named cs-image-system-aws-plugin](001-rename-repository/spec.md) | ❌ | a plugin author; operators and an adopting team; the operator who releases | the repository answering at its new address, no statement left naming the old one, and its next release publishing with no token | drafted, 2026-12-06 ([spec](001-rename-repository/spec.md)) | cs-image-system-3's spec 007 phase 3 merged (it writes this repository's name there) | `feature/001-rename-repository` (not yet) | | | never |
+| 1 | [001 The AWS family's repository is named cs-image-system-aws-plugin](001-rename-repository/spec.md) | ❌ | a plugin author; operators and an adopting team; the operator who releases | the repository answering at its new address, no statement left naming the old one, its next release publishing with no token, and one dispatched `live` run passing under the new name | drafted, 2026-12-06 ([spec](001-rename-repository/spec.md)); amended the same day: the `live` job's access to AWS follows the rename (FR-008, SC-005) | cs-image-system-3's spec 007 phase 3 merged (it writes this repository's name there) | `feature/001-rename-repository` (not yet) | | | never |
 
 ## The order, and what stands beside the specifications
 
