@@ -36,8 +36,8 @@ def _section(build: str, label: str) -> str:
 def test_base_image_bake_ends_with_capability_verification(tmp_path, monkeypatch):
     """AWS-only (specification 007, for T040): the prerequisite checks of
     AWS's storage types (the EFS mount helper, the AWS command line) in the
-    AWS base image's verification. The core's shape is shown on docker
-    above; a storage type's prerequisites in the verification, on the cloud
+    AWS base image's verification. The core's shape is shown on docker in
+    cs-image-system-3; a storage type's prerequisites in the verification, on the cloud
     double (``packages/system/tests/test_cloud_double_in_bake_prerequisites.py``)."""
     fixture_run = FixtureRun(tmp_path, monkeypatch)
     try:

@@ -38,7 +38,7 @@ def test_the_security_group_carries_the_configuration_tag(tmp_path, monkeypatch)
 
 
 # AWS-only (specification 007): the security group the AWS root lets go; T040 carries it. The core
-# rule (an empty root is emitted while its state is recorded) is proven on docker below.
+# rule (an empty root is emitted while its state is recorded) is proven on docker in cs-image-system-3.
 def test_a_root_with_nothing_declared_but_state_is_emitted_empty_and_lets_its_group_go(tmp_path, monkeypatch):
     """With `instances: []` after a decommission, no instance root was once
     emitted, and the security group stood in AWS and in the root's state with
