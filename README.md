@@ -4,9 +4,13 @@ The AWS provider family for
 [cs-image-system](https://github.com/infrastructurebuilder/cs-image-system-3):
 the plugins that make Amazon EC2 a place where images are baked and
 instances run, the OpenTofu roots for its instances and its EBS, EFS and
-S3 storages, and an S3 state backend. The family moved here, with its
-history, from the system's repository (its specification 007), and
-releases on its own version line, from 0.2.0.
+S3 storages, and an S3 state backend. The family moved here from the
+system's repository (its specification 007), and releases on its own
+version line, from 0.2.0. The files' history came with them, and it is on
+the kept branch `feature/007-relocate-aws-provider`: `develop` took the
+move as one squashed commit, so `git log develop -- packages/` starts
+there. Read the history with
+`git log feature/007-relocate-aws-provider -- packages/`.
 
 ## The family
 
