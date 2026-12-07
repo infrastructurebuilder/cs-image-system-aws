@@ -590,7 +590,7 @@ dev = [
     { name = "cs-image-system-system", extra = ["testing"] },
     { name = "pyright" },
     { name = "pytest" },
-    { name = "reuse" },
+    { name = "reuse", extra = ["charset-normalizer"] },
     { name = "ruff" },
 ]
 index-pins = [
@@ -614,7 +614,7 @@ dev = [
     { name = "cs-image-system-system", extras = ["testing"], specifier = ">=0.1.18.dev1,<0.2", index = "https://test.pypi.org/simple/" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8.3" },
-    { name = "reuse", specifier = ">=6.2.0" },
+    { name = "reuse", extras = ["charset-normalizer"], specifier = ">=6.2.0" },
     { name = "ruff", specifier = ">=0.15" },
 ]
 index-pins = [{ name = "cs-image-system-engine", specifier = ">=0.1.18.dev1,<0.2", index = "https://test.pypi.org/simple/" }]
@@ -1499,6 +1499,11 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/13/d9/b8dd83a81030450e5eb11d337c3d362769b57c763b388bfc849bfa76bbd9/reuse-6.3.0.tar.gz", hash = "sha256:5a6ca437057c07ca22a67256520e2783ab03b5524d3a4535603c3d49e3d4b001", size = 524060, upload-time = "2026-10-30T13:34:54.743Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/28/2206a2fa719f303b40b2bc2b50ccf06f59d64d22f2106258b2cf141e4db3/reuse-6.3.0-py3-none-any.whl", hash = "sha256:be6b598aa6d5cdf44af0da265572a72f0adcd30033857af874fd8607188259c1", size = 348530, upload-time = "2026-10-30T13:34:52.686Z" },
+]
+
+[package.optional-dependencies]
+charset-normalizer = [
+    { name = "charset-normalizer" },
 ]
 
 [[package]]

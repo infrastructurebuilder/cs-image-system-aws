@@ -41,7 +41,9 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.15",
     "pyright>=1.1.390",
-    "reuse>=6.2.0",
+    # reuse needs a module that detects a file's encoding; this extra names one that needs no system library
+    # (the kit's old encryption library brought it in by chance; cs-image-system-3's specification 019)
+    "reuse[charset-normalizer]>=6.2.0",
     "bump-my-version>=1.2",
 ]
 
