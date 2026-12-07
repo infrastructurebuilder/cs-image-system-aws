@@ -20,6 +20,14 @@ three at the new version can be installed from TestPyPI, and only then
 says the release is published; the system's next lock or take of them can
 follow at once.
 
+The first command is the only gate: the workflow publishes any `v*` tag
+pushed. So a failing `just full-test` stops the release where it fails.
+Nothing is built, committed or tagged, so there is nothing to push. The
+bump is left uncommitted, and the last line names the command that puts
+the manifests and the lock back
+([tests/tooling/test_release_stops_when_full_test_fails.py](../tests/tooling/test_release_stops_when_full_test_fails.py)
+holds this).
+
 The family's line starts at **0.2.0**, above every version either index
 held for the three when the family moved here from cs-image-system-3 (its
 specification 007); after it, only the third number moves.

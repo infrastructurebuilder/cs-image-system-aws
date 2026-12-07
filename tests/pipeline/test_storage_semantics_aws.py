@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Storage semantics, in the AWS family's own words: archiving an EBS
-volume (its snapshot commands, before the plan and after the apply), the
+volume (its snapshot commands, before the plan and after the apply),
+destroying an archived one (its snapshot deleted, nothing whitelisted), the
 EBS lookup of an archived volume (the snapshot, never the volume), and the
 data lifecycles the S3 and EFS roots realize (S3 storage classes, EFS's
 transition to IA) and refuse per builder.
@@ -137,6 +138,23 @@ def test_restoring_an_ebs_volume_creates_it_from_the_snapshot_then_deletes_it(pr
     body = (run.generated / "storage" / "aws-ebs" / "storage-generation" / "restore-mnt_data.sh").read_text()
     assert "delete-snapshot" in body and "csis-mnt-data-archive" in body
     assert "--allow-destroy" not in next(ln for ln in lines if "gate-plan" in ln)
+
+
+def test_destroying_an_archived_ebs_volume_deletes_the_archive_and_whitelists_nothing(prepared):
+    root, make = prepared
+    _undeclare_instance(root, "test2")
+    _record(root, "mnt_data", "archived", {"builder": "aws-ebs", "type": "ebs", "archive": "csis-mnt-data-archive"})
+    _set_storage_state(root, "mnt_data", "destroyed")
+    run = make()
+    summary = run.run(["storage"], apply=True)
+    assert summary.ok, summary.validation_errors or summary.error
+    lines = [ln for ln in command_lines((run.generated / "storage" / "run-storage.sh").read_text())
+             if ln.split('"')[1] == "aws-ebs/storage-generation"]
+    assert any("bash unarchive-mnt_data.sh" in ln for ln in lines)
+    assert "--allow-destroy" not in next(ln for ln in lines if "gate-plan" in ln)   # the volume is already gone
+    body = (run.generated / "storage" / "aws-ebs" / "storage-generation" / "unarchive-mnt_data.sh").read_text()
+    assert 'aws ec2 delete-snapshot --region "us-east-2" --profile "noaa"' in body
+    assert "Name=tag:Name,Values=csis-mnt-data-archive" in body                # the archive, by its Name tag
 
 
 def test_archived_ebs_lookup_expects_the_snapshot_not_the_volume(prepared, monkeypatch):
