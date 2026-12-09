@@ -10,8 +10,11 @@ The low end of the SDK ranges: a fresh environment holding the three
 packages (from this checkout, with their test extras) and everything else
 at the OLDEST release the declared ranges allow (`uv sync --resolution
 lowest-direct`), from the indexes the workspace names; then the packages'
-own tests and surface self-checks under the strict session. `just test` is
-the high end: the lock resolves the newest releases the ranges allow.
+own tests and surface self-checks under the strict session. `just test`
+runs at the lock, which is only as new as it was made: a release moves it
+to the newest releases the ranges allow (`just lock-upgrade`, then `just
+init`, in scripts/release) before its `just full-test`, so a release is
+proven at the high end; between releases `just lock-upgrade` moves it.
 
 The environment is synced from a private copy of the workspace's manifests
 and packages, never this checkout's lock or venv, so that the system's

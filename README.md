@@ -212,8 +212,9 @@ just published <version>            # waits until the three can be installed
 
 `<part>` is `major`, `minor`, `patch` or an explicit version. The release
 moves the family's one number in the three manifests, refuses a version
-either index ever held for any of them, runs `full-test`, builds, then
-commits and tags `v<version>`. `yes` as a third argument is the dry form:
+either index ever held for any of them, moves the lock to the newest
+releases the ranges allow (`just lock-upgrade`) and runs `full-test`,
+builds, then commits and tags `v<version>`. `yes` as a third argument is the dry form:
 the plan, with nothing changed.
 
 Pushing the tag publishes the release: the `Publish` workflow uploads the
