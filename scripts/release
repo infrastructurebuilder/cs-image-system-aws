@@ -31,7 +31,12 @@ nothing changes before the first step that changes something:
    at its bound the release stops, nothing bumped;
 4. the bump (the three manifests, the OpenTofu plugin's exact pin on the
    runtime, the root; none for the version the manifests already carry, as
-   the line's first release does), `uv lock`, `just full-test`;
+   the line's first release does), then `just lock-upgrade` and `just init`:
+   the lock moved to the newest releases the ranges allow and installed, so
+   that `just full-test` proves the release at the high end of its ranges
+   (its `just test`) and the low end (its legs) -- the lock is only as new
+   as it was made, and the release is what operators install beside today's
+   system (cs-image-system-3 specification 007, FR-002); then `just full-test`;
 5. the build of the three, and, with a token, their upload to the index named;
 6. the commit `release <version>` and the annotated tag v<version>.
 
@@ -149,7 +154,7 @@ def release(part: str, index: str, dry: bool) -> int:
     if dry:
         upload = f"uv publish --index {index_name}, " if token else ""
         say(f"dry -- the real form: the wait for the system's floors to install (scripts/installable --wait 10), "
-            f"bump-my-version to {version}, uv lock, just full-test, uv build, {upload}commit 'release {version}', "
+            f"bump-my-version to {version}, just lock-upgrade, just init, just full-test, uv build, {upload}commit 'release {version}', "
             f"tag v{version}; nothing was changed")
         return 0
     floors = sh(sys.executable, INSTALLABLE, "--floors", capture=True).stdout.split()
@@ -159,9 +164,10 @@ def release(part: str, index: str, dry: bool) -> int:
                       "above says why) -- nothing was bumped or committed")
     if version != current:      # the line's first release is cut at the number the manifests already carry
         sh("uv", "run", "--no-sync", "bump-my-version", "bump", "--new-version", version)
-    undo = "git checkout -- pyproject.toml packages/*/pyproject.toml uv.lock"
+    undo = "git checkout -- pyproject.toml packages/*/pyproject.toml uv.lock, then just init"
     try:
-        sh("uv", "lock")
+        sh("just", "lock-upgrade")       # the high end: the newest releases the ranges allow
+        sh("just", "init")               # installed, since every recipe runs `uv run --no-sync`
         sh("just", "full-test")
         shutil.rmtree(ROOT / "dist", ignore_errors=True)
         sh("uv", "build", "--all-packages")

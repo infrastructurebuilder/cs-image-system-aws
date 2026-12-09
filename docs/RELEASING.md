@@ -11,8 +11,9 @@ just published <version>            # waits until the three can be installed
 
 The first runs on the operator's machine. It checks that the version is new
 on both indexes for all three, waits until the system's releases the
-family's floors name can be installed from TestPyPI, runs `just full-test`,
-builds, commits if anything changed, and tags. The second hands the tag to
+family's floors name can be installed from TestPyPI, moves the lock to the
+newest releases the ranges allow (`just lock-upgrade`, then `just init`),
+runs `just full-test` on them and the low end beside them, builds, commits if anything changed, and tags. The second hands the tag to
 GitHub, and the `Publish` workflow
 ([.github/workflows/publish.yml](../.github/workflows/publish.yml)) uploads
 the three builds to TestPyPI. The third waits, an hour at most, until the
@@ -41,7 +42,8 @@ twice in a row, saying what it waits for, and stops at its bound naming the
 package and the installer's reason. What each waits for:
 
 - `just release`: the floors (the root manifest's lower bounds on the
-  system's packages), 10 minutes at most, before it bumps or locks.
+  system's packages), 10 minutes at most, before it bumps or locks; after
+  the bump, what `just lock-upgrade` and `just init` wait for (below).
 - `just published <version>`: the family's three at the version, an hour.
 - `just lock`: the floors, 10 minutes, then it locks.
 - `just init` (which CI runs, and `just release` before anything): every
