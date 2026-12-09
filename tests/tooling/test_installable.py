@@ -401,7 +401,8 @@ def test_the_release_waits_for_the_floors_before_it_bumps_or_locks_and_names_pub
     assert release.release("0.2.1", "test", dry=False) == 0
     wait = ran[_at(ran, "--wait")]
     assert _after(list(wait), "--wait") == "10" and wait[-1] == "cs-image-system-system==0.1.17.dev1"
-    assert _at(ran, "--wait") < _at(ran, "bump") < _at(ran, "uv", "lock")
+    assert _at(ran, "--wait") < _at(ran, "bump") < _at(ran, "lock-upgrade") < _at(ran, "just", "init") \
+        < _at(ran, "full-test")
     assert "just published 0.2.1" in capsys.readouterr().out.splitlines()[-1]
 
 

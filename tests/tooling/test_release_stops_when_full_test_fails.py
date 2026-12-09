@@ -54,7 +54,8 @@ def test_a_failing_full_test_stops_the_release_before_anything_is_built_or_kept(
 
     bump = asked.index(["uv", "run", "--no-sync", "bump-my-version", "bump", "--new-version", "0.2.1"])
     gate = asked.index(FULL_TEST)
-    assert bump < asked.index(["uv", "lock"]) < gate        # the gate runs on the bumped manifests and lock
+    # the gate runs on the bumped manifests and the lock upgraded to the newest releases, installed
+    assert bump < asked.index(["just", "lock-upgrade"]) < asked.index(["just", "init"]) < gate
     assert asked[gate + 1:] == []                            # nothing after it: no build, upload, commit or tag
     for cmd in asked:
         assert cmd[0] != "rmtree"                            # the last build's dist/ is left alone
