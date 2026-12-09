@@ -59,36 +59,79 @@ def test_an_index_that_cannot_be_asked_refuses_rather_than_guess():
         release.held("0.2.1", "pypi", down)
 
 
-def test_a_version_either_index_ever_held_refuses_the_release(monkeypatch):
+#: the commands a release may run before it changes anything: it reads the
+#: version and the tags, and nothing else
+_READS = (("bump-my-version", "show"), ("git", "tag", "--list"), ("git", "status", "--porcelain"))
+
+
+def _reads_only(ran: list[tuple[str, ...]]) -> bool:
+    return all(any(all(w in cmd for w in read) for read in _READS) for cmd in ran)
+
+
+def _recorded(monkeypatch, release, current: str) -> list[tuple[str, ...]]:
+    """Every command the release runs, answered as a quiet checkout at
+    ``current`` would answer it; no upload may run."""
+    ran: list[tuple[str, ...]] = []
+
+    def sh(*cmd: str, **kw):
+        ran.append(cmd)
+        return type("Done", (), {"stdout": f"{current}\n" if "show" in cmd else "", "returncode": 0})()
+
+    def no_upload(*a, **kw):
+        raise AssertionError(f"an upload ran: {a}")
+    monkeypatch.setattr(release, "sh", sh)
+    monkeypatch.setattr(release.subprocess, "run", no_upload)
+    monkeypatch.setattr(release.shutil, "rmtree", lambda *a, **k: None)
+    for name in ("UV_PUBLISH_TOKEN", "PYPI_TOKEN", "TEST_PYPI_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    return ran
+
+
+@pytest.mark.parametrize("dry", [True, False])
+def test_a_version_either_index_ever_held_refuses_the_release(monkeypatch, dry):
     """A version either index ever listed is refused before anything changes
     (PyPI's from before 1.0's decision among them)."""
     release = _release()
     listed = {"pypi": {"cs-image-system-aws-state-plugin": ["0.2.0"]},
-              "test": {"cs-image-system-aws-state-plugin": ["0.2.0", "0.2.1"]}}
-    monkeypatch.setattr(release, "held", lambda version, index, fetch=None: [
-        n for n, vs in listed[index].items() if version in vs])
-    monkeypatch.setattr(release, "sh", lambda *cmd, **kw: type("Done", (), {"stdout": "0.2.1\n" if "show" in cmd
-                                                                            else "", "returncode": 0})())
-    monkeypatch.delenv("UV_PUBLISH_TOKEN", raising=False)
-    monkeypatch.delenv("PYPI_TOKEN", raising=False)
-    with pytest.raises(release.Refused, match="test already lists 0.2.1"):
-        release.release("0.2.1", "test", dry=True)
+              "test": {"cs-image-system-aws-state-plugin": ["0.2.1"]}}
+    answered: list[tuple[str, str]] = []
+
+    def held(version, index, fetch=None):
+        names = [n for n, vs in listed[index].items() if version in vs]
+        if names:
+            answered.append((version, index))
+        return names
+    monkeypatch.setattr(release, "held", held)
+    for version, holder in (("0.2.1", "test"), ("0.2.0", "pypi")):
+        ran = _recorded(monkeypatch, release, version)
+        with pytest.raises(release.Refused) as refused:
+            release.release(version, "test", dry=dry)
+        assert not isinstance(refused.value, release.Declined)
+        assert answered[-1] == (version, holder) and _reads_only(ran), ran
 
 
-def test_without_a_token_the_dry_form_plans_the_tag_and_no_upload(monkeypatch, capsys):
+def test_without_a_token_the_dry_form_changes_nothing(monkeypatch):
     release = _release()
     monkeypatch.setattr(release, "held", lambda version, index, fetch=None: [])
-    monkeypatch.setattr(release, "sh", lambda *cmd, **kw: type("Done", (), {"stdout": "0.2.0\n" if "show" in cmd
-                                                                            else "", "returncode": 0})())
-    for name in ("UV_PUBLISH_TOKEN", "PYPI_TOKEN", "TEST_PYPI_TOKEN"):
-        monkeypatch.delenv(name, raising=False)
+    ran = _recorded(monkeypatch, release, "0.2.0")
     assert release.release("0.2.0", "test", dry=True) == 0
-    said = capsys.readouterr().out
-    assert "published by the tag's push" in said and "uv publish" not in said and "tag v0.2.0" in said
+    assert _reads_only(ran), ran
 
 
-def test_pypi_is_refused_naming_the_decision_before_anything_is_asked(monkeypatch, capsys):
-    """Until 1.0 a release goes to TestPyPI alone (cs-image-system-3 specification 013)."""
+def test_without_a_token_the_real_form_tags_and_uploads_nothing(monkeypatch):
+    """No token here: the tag is made and its push publishes; no upload
+    runs from the checkout (the recorder refuses one)."""
+    release = _release()
+    monkeypatch.setattr(release, "held", lambda version, index, fetch=None: [])
+    ran = _recorded(monkeypatch, release, "0.2.0")
+    assert release.release("0.2.0", "test", dry=False) == 0
+    assert ran[-1][:4] == ("git", "tag", "-a", "v0.2.0"), ran
+
+
+def test_pypi_is_refused_by_the_decision_before_anything_is_asked(monkeypatch):
+    """Until 1.0 a release goes to TestPyPI alone (cs-image-system-3
+    specification 013): the decision's own exit, 2, with nothing asked or
+    changed."""
     release = _release()
 
     def nothing(*a, **kw):
@@ -97,5 +140,5 @@ def test_pypi_is_refused_naming_the_decision_before_anything_is_asked(monkeypatc
     monkeypatch.setattr(release, "sh", nothing)
     for dry in ("yes", "no"):
         assert release.main(["patch", "pypi", dry]) == 2
-        said = capsys.readouterr().out
-        assert "PyPI is refused by the standing decision, TestPyPI until 1.0" in said and "nothing was changed" in said
+    with pytest.raises(release.Declined):
+        release.release("patch", "pypi", dry=True)

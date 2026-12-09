@@ -1003,7 +1003,7 @@ stopped ephemeral into a STANDING line. A hook that raises makes an
 `generated/state-report.json` (run-local, never committed) and on the
 console; `--strict` exits 1 on anything but `stale`.
 
-`tests/test_bootstrap_aws.py` holds the bootstrap's AWS section: the
+`tests/pipeline/test_bootstrap_aws.py` holds the bootstrap's AWS section: the
 entry point and the tree-derived gate, the starter's placeholders and an
 unaskable account refused by name under `--quiet`, the forks following a
 stubbed account, the subject forms following the ids, the import blocks,
