@@ -410,7 +410,8 @@ def test_the_release_stops_when_the_floors_are_not_installable_nothing_bumped(mo
     release, ran = _real_form(monkeypatch, wait_rc=1)
     with pytest.raises(release.Refused):
         release.release("0.2.1", "test", dry=False)
-    assert [cmd for cmd in ran if {"bump", "lock", "commit"} & set(cmd) or cmd[:3] == ("git", "tag", "-a")] == []
+    assert [cmd for cmd in ran if {"bump", "lock-upgrade", "init", "commit"} & set(cmd)
+            or cmd[:3] == ("git", "tag", "-a")] == []
 
 
 def test_published_waits_an_hour_for_the_three_at_the_version(tmp_path):

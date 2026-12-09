@@ -18,8 +18,9 @@ was for that starter. ``standard-aws`` also declares the Okta identity
 plugin's words, which no environment here installs, so it is not loaded
 here. The file's other cases (the starters' shape, workflows, guides and
 markers, the docker starter) are the core's and stay there; the AWS
-starter's branches of the workflow cases are left to cs-image-system-3's
-``tests/cloud_starters``, as that file says.
+starters' branches of the workflow cases run in cs-image-system-3's
+``tests/cloud_starters/test_starter_workflows.py``, with the families
+installed.
 """
 from __future__ import annotations
 
