@@ -14,6 +14,13 @@ every assertion as it was, over this family's fixture (read at
 ``tests/fixture`` here, ``tests/fixtures/config`` there). The file's other
 cases (the field at three levels, the default names, the refusals, the docs)
 are the core's and stay there, proven on docker.
+
+Since the kit 0.2.11 (cs-image-system-3's specification 018) the default
+name answers are the image provider's, and the runtime's base forwards
+them to its provider, so they can no longer be asked of the runtime's base
+without a runtime. ``test_the_runtime_rules_themselves`` asks them where
+the installed kit keeps them (``_image_name_defaults``), at both ends of
+this family's kit range; what it asserts is unchanged.
 """
 from __future__ import annotations
 
@@ -73,17 +80,31 @@ def test_the_fixtures_prefixes_resolve_as_declared_and_have_no_finding(tmp_path:
     assert any("NOSCSB-AWS-RH10-basic-rh-10-aws-my-rhel8-<timestamp>" in ln and "declared" in ln for ln in lines), lines
 
 
+def _image_name_defaults() -> type:
+    """The class whose methods are the kit's default image-name answers: the
+    image provider's base from the kit 0.2.11 on, the runtime's base before
+    it. Neither default reads its instance, so each is asked with None."""
+    try:
+        from cs_image_system.base.basic.builder_base_image_provider import ImageProviderBase
+    except ImportError:
+        from cs_image_system.base.basic.builder_base_runtime import RuntimeBuilderBase
+        return RuntimeBuilderBase
+    return ImageProviderBase
+
+
 def test_the_runtime_rules_themselves():
     """AWS-only (specification 007): the AWS runtime's own image name rules;
-    the two RuntimeBuilderBase lines are the core's defaults."""
-    from cs_image_system.base.basic.builder_base_runtime import RuntimeBuilderBase
+    the last two lines are the core's defaults."""
+    defaults = _image_name_defaults()
     aws = __import__("cs_image_system.aws_runtime.aws_runtime_builders", fromlist=["AwsCloudBuilder"]).AwsCloudBuilder
     aws_rule = aws.image_name_problem
     short = aws_rule(None, "ab")
     assert short and "3 to 128" in short and "'ab'" in short
     assert "3 to 128" in (aws_rule(None, "a" * 129) or "")
     assert aws_rule(None, "Fine (name) [v1] a.b/c-d'e@f_g") is None
-    assert aws.image_name_as_made(None, "NOSCSB.AWS.RH10") == "NOSCSB.AWS.RH10"              # AWS keeps case
-    assert RuntimeBuilderBase.image_name_problem(None, "anything at all!") is None            # type: ignore[arg-type]
-    assert RuntimeBuilderBase.image_name_as_made(None, "As Is") == "As Is"                   # type: ignore[arg-type]
+    # AWS keeps case: its runtime's own answer if it has one, else the kit's default
+    as_made = vars(aws).get("image_name_as_made", defaults.image_name_as_made)
+    assert as_made(None, "NOSCSB.AWS.RH10") == "NOSCSB.AWS.RH10"
+    assert defaults.image_name_problem(None, "anything at all!") is None                      # type: ignore[arg-type]
+    assert defaults.image_name_as_made(None, "As Is") == "As Is"                             # type: ignore[arg-type]
 
