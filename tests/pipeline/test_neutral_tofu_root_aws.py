@@ -9,9 +9,16 @@ OpenTofu version checker.
 
 Carried from cs-image-system-3's ``tests/test_neutral_tofu_root.py`` as of
 v0.1.18.dev1 (specification 007, T040): the cases marked AWS-only there,
-every assertion as it was. The file's other cases (the docker root's import
-graph, bases, dependencies and registration; the neutral bases' own
-imports) are the core's and stay there.
+every assertion as it was but the forbidden names (below). The file's
+other cases (the docker root's import graph, bases, dependencies and
+registration; the neutral bases' own imports) are the core's and stay
+there.
+
+The forbidden names follow the core: since cs-image-system-3's
+specification 018 (0.1.22.dev1) the docker plugin is one package of four
+parts under ``cs_image_system.docker`` (its runtime, images, instances and
+storage), and the names it had before, ``cs_image_system.docker_runtime``
+and ``cs_image_system.tf_docker_plugin``, no longer exist.
 """
 from __future__ import annotations
 
@@ -23,7 +30,7 @@ from family import REPO
 
 PACKAGES = REPO / "packages"
 
-OTHER_PROVIDERS = {"cs_image_system.docker_runtime", "cs_image_system.tf_docker_plugin"}
+OTHER_PROVIDERS = {"cs_image_system.docker"}
 
 
 def _imports(path: Path) -> set[str]:
